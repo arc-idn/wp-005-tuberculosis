@@ -1,0 +1,19 @@
+# Data still required {#sec-data-required}
+
+The data listed in @tbl-data-required would answer questions beyond the scope of claims alone.
+
+```{r}
+#| label: tbl-data-required
+#| tbl-cap: "Data still required"
+tab(data.frame(
+  `Data needed` = c("Notification records of the national programme, linked to the claims", "Dispensing records of first-line TB drugs and treatment start and end dates",
+                    "Bacteriological, molecular and drug-susceptibility results", "HIV test records of the TB programme", "Facility of first care seeking, including private providers outside JKN",
+                    "Death records linked to the claims", "Annual members by province and segment", "Household wealth and community prevalence by province"),
+  `What it would show` = c("Which notified patients appear in claims, and how much of the burden claims reach (H1)", "Treatment duration, completion and loss to follow-up in place of the span of contact (H5)",
+                           "Confirmed against clinical diagnosis, and resistance status in place of the marker (H6)", "HIV co-infection in place of the recorded code (H6)",
+                           "The route to care and its delay (H3)", "Case fatality and mortality outside hospital (H4, H6)", "Annual served rates by province and segment (H8)",
+                           "Whether lower service use in subsidised groups reflects need or access (H8)"),
+  check.names = FALSE))
+```
+
+*Note.* H1 to H8 are the hypotheses in @tbl-hypotheses. *Source:* the study.

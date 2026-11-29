@@ -1,0 +1,65 @@
+# Conceptual framework and hypotheses {#sec-framework}
+
+A person with TB appears in claims only when a facility codes a covered service the person used (@fig-framework). Claims therefore reflect four factors: the number of people diagnosed with TB who use JKN, the services people use, how facilities code and bill services, and what falls outside claims altogether. The hypotheses describe claim patterns expected if the care pathway in @sec-intro is plausible and identify where each would appear (@tbl-hypotheses). The hypotheses were written after the analysis produced the first tables, to organise the analysis. The hypotheses are not pre-registered, and the analysis tests each by description, not by estimation.
+
+```{r}
+#| label: fig-framework
+#| fig-cap: "**Conceptual framework: the care pathway of a person with TB in JKN, what claims record at each step and what lies outside claims.** The diagram is conceptual and no arrow was estimated. The upper row is the care pathway, the dashed lines lead to what claims record at that step, and the hypotheses H1 to H8 above each step are stated in @tbl-hypotheses. Sources: WHO tuberculosis data; patient pathway analysis of Indonesia; framework developed for this paper."
+#| fig-width: 8
+#| fig-height: 5
+f_framework()
+```
+
+**Claims reach part of the national burden (H1).** Claims capture only patients who reach a facility that files a claim, while the national programme notifies cases that never produce a claim. The number of patients with a TB-coded claim should stay below the WHO estimate of incident cases and move with service use. A fall is expected during the 2020 to 2021 service disruptions, followed by a recovery. The cohort file is a seeded draw (@sec-design), so only the regular sample can show change over time.
+
+**Men of working age, and Java (H2).** If prevalent disease is concentrated among men [@horton2016] and the national burden follows population size, men should make up most served patients and Java should have the most served patients. The age profile should include children because TB is not confined to adults.
+
+**Care across two levels (H3).** TB is diagnosed and followed in primary care and hospitals. The patient pathway shows that care seeking often begins outside public diagnostic facilities [@surya2017]. Most served patients should therefore use both levels. Most hospital visits should follow a primary care referral, and referrals should stay local.
+
+**Severity (H4).** Extrapulmonary forms, especially meningeal and miliary TB, should need longer hospital stays and more hospital use and have the highest case fatality in hospital [@wilkinson2017; @taniguchi2024].
+
+**Continuity (H5).** Many patients should show a short span between the first and last TB claim. The programme supplies first-line drugs without a claim, so the span of contact in claims understates treatment duration. Patients with a clinical diagnosis without confirmation should show a shorter span of contact than patients with a confirmed diagnosis. The span should also be shorter among subsidised members if travel costs and income weigh more on subsidised members [@fuady2018; @rahayu2023].
+
+**Resistance, HIV and comorbidity (H6).** Claims should record a resistance marker for a small share of the cohort, with high cost and hospital use [@vandenhof2016; @indarti2022]. HIV should be recorded in a small share of patients, below the WHO estimate, because HIV care runs through a separate programme [@mahendradhata2008]. Claims should record diabetes, chronic respiratory disease and malnutrition for a visible share of patients [@jeon2008; @byrne2015; @lonnroth2010]. Conditions enter claims only when coded, so recorded shares are lower bounds.
+
+**Concentrated cost (H7).** Costs in claims are hospital costs. Inpatient episodes, the severe forms and drug-resistant TB should therefore carry most of the cost. The most expensive patients should account for a large share of the total. Other claims for the same patients should cost more than the TB claims because patients with TB have other conditions.
+
+**Unequal use (H8).** If access follows formal enrolment or the ability to pay, the served rate per member should be lower in subsidised (PBI) segments and outside Java. A concentration index ranked by segment should be above zero [@lonnroth2009]. Differences in the served rate may also reflect differences in need, and claims cannot separate need from access.
+
+```{r}
+#| label: tbl-hypotheses
+#| tbl-cap: "Hypotheses, expected patterns in claims, and where each would appear in the data available now and in data not yet available"
+tab(data.frame(
+  Hypothesis = c("H1. Part of the burden", "H2. Men of working age, and Java", "H3. Care across two levels", "H4. Severity", "H5. Continuity",
+                 "H6. Resistance, HIV and comorbidity", "H7. Concentrated cost", "H8. Unequal use"),
+  `Expected pattern in claims` = c(
+    "Patients with a TB claim stay below the WHO estimate of cases; a fall in 2020-2021 and a recovery afterwards in the regular sample",
+    "Mostly men; the largest numbers in Java; children among the patients",
+    "Most patients use primary care and hospital; most hospital visits come by referral; referral stays in the district",
+    "Longer stays, more hospital use and the highest case fatality in meningeal and miliary TB",
+    "Many short spans of contact; shorter spans among patients without a confirmed diagnosis and among subsidised members",
+    "Few patients with a resistance marker, with high cost and hospitalisation; HIV recorded below the WHO estimate; diabetes, chronic respiratory disease and malnutrition visible",
+    "Inpatient episodes and severe forms carry the cost; the other claims of the patients cost more than the TB claims; spending concentrates in few patients",
+    "Lower served rates in subsidised segments and outside Java; concentration index above zero"),
+  `Where it appears in the data available now` = c(
+    "@sec-rq1 (patients per year, national comparison)",
+    "@sec-rq1 (age, sex, provinces, islands)",
+    "@sec-rq2 (visits by level, coverage, referral)",
+    "@sec-rq1 (forms), @sec-rq2 (stay), @sec-rq4 (death in hospital)",
+    "@sec-rq3 (span of contact, six-month proxy)",
+    "@sec-rq4 (resistance marker, HIV, comorbidity)",
+    "@sec-rq5 (cost by year, form and setting, concentration)",
+    "@sec-rq6 (representation, served rate, concentration index)"),
+  `Data not yet available that would show it` = c(
+    "Notification records of the national programme linked to the claims",
+    "Household composition of the patients; size of the groups at risk by province",
+    "Facility of first care seeking, including private providers outside JKN",
+    "Bacteriological and imaging results; clinical severity at admission",
+    "Dispensing records of the programme and the start and end dates of treatment",
+    "Drug-susceptibility results; HIV test records of the programme",
+    "Programme spending on drugs and diagnostics; capitation attributable to TB",
+    "Household wealth; community prevalence by province"),
+  check.names = FALSE))
+```
+
+*Note.* H1 to H8 follow the order of the care pathway in @fig-framework, and the framework was developed for this paper from the sources cited in the text. *Source:* this study.

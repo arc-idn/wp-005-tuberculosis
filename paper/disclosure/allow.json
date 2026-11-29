@@ -1,0 +1,60 @@
+{
+ "tree": [
+  [
+   "code/R/01_clean.R",
+   "6  Member",
+   "reviewed 29 Nov 2026: a proportion, category label, definition or method text, not a count of people"
+  ],
+  [
+   "code/R/arc_equity.R",
+   "5 contact",
+   "reviewed 29 Nov 2026: a proportion, category label, definition or method text, not a count of people"
+  ],
+  [
+   "code/main_paper_reguler/slides/build_slides.py",
+   "two contact",
+   "reviewed 29 Nov 2026: a proportion, category label, definition or method text, not a count of people"
+  ],
+  [
+   "paper/sections/p06_results.qmd",
+   "five patients",
+   "reviewed 29 Nov 2026: a proportion, category label, definition or method text, not a count of people"
+  ],
+  [
+   "paper/sections/p06_results.qmd",
+   "four patients",
+   "reviewed 29 Nov 2026: a proportion, category label, definition or method text, not a count of people"
+  ],
+  [
+   "paper/sections/p11_answers.qmd",
+   "four patients",
+   "reviewed 29 Nov 2026: a proportion, category label, definition or method text, not a count of people"
+  ]
+ ],
+ "render": [
+  [
+   "text",
+   "6 have",
+   "ults match exactly for 63 tables, while",
+   "reviewed 29 Nov 2026: proportion, category, definition or edition number, not a count of people"
+  ],
+  [
+   "text",
+   "four patients",
+   "Pulmonary TB makes up three in",
+   "reviewed 29 Nov 2026: proportion, category, definition or edition number, not a count of people"
+  ],
+  [
+   "text",
+   "five patients",
+   "tion, and five provinces carry three in",
+   "reviewed 29 Nov 2026: proportion, category, definition or edition number, not a count of people"
+  ],
+  [
+   "text",
+   "four patients",
+   "5%). Pulmonary TB accounts for three in",
+   "reviewed 29 Nov 2026: proportion, category, definition or edition number, not a count of people"
+  ]
+ ]
+}

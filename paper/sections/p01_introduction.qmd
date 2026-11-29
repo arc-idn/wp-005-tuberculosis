@@ -1,0 +1,50 @@
+# Introduction {#sec-intro}
+
+## Tuberculosis in Indonesia and the national insurance {#sec-intro-tb}
+
+Indonesia has one of the world's largest tuberculosis (TB) burdens. The national programme is notified of most estimated cases. The World Health Organization (WHO) estimated `r N$who_inc$text` new cases in 2024, at a rate of `r N$who_inc_rate$text` per 100,000 people. The national programme received notifications of `r N$who_notif$text` new and relapse cases, giving treatment coverage of `r N$who_cov$text` of the estimate [@whodata2026]. A 2015 patient pathway analysis found that nearly two-thirds of patients in Indonesia had not been notified. The analysis found that most patients first sought care in the private sector, while only `r N$surya_20$text` of patients first sought care where diagnostic capacity was available [@surya2017]. Case finding in Central Java rose and fell over 14 years after the introduction of the public-private mix strategy. Referral institutions contributed most to the case detection rate [@reviono2017].
+
+The national insurance scheme, *Jaminan Kesehatan Nasional* (JKN), pays for hospital care and primary-care capitation around a TB episode. JKN claims therefore record some TB care notified by the programme. Claims describe patients who reach a facility that files a claim, subsequent services, conditions recorded alongside TB and amounts paid for hospital care. The analysis assumes the national programme supplies first-line TB drugs without a claim. The analysis revisits the assumption in @sec-assumptions because no programme document was available to confirm the assumption.
+
+## Why severity, continuity and equity matter {#sec-intro-care}
+
+The standard regimen for drug-susceptible TB lasts six months. WHO has recommended four-month regimens for eligible patients since 2022 [@whods2022]. Studies have examined loss to follow-up using Indonesian programme data. In a cohort of 3,434 patients in Semarang notified from 2020 to 2021, year of diagnosis, referral status, insurance ownership and drug source predicted loss to follow-up [@rahayu2023]. Among patients with drug-resistant TB, sex, working status, income and body mass index differed between patients who completed treatment and patients lost to follow-up [@soedarsono2021]. WHO outcome data provide a programme benchmark for Indonesia. Among `r N$who_coh$text` patients who started treatment in 2023, `r N$who_succ_pct$text` were treated successfully, `r N$who_lost_pct$text` were lost to follow-up and `r N$who_died_pct$text` died [@whodata2026].
+
+Severity and comorbidity shape the course of TB. Tuberculous meningitis is the most lethal and disabling form of TB, with mortality approaching 50% among people who also have HIV infection [@wilkinson2017]. In a Japanese nationwide inpatient database, `r N$tani_pct$text` of `r N$tani_n$text` patients with miliary TB died in hospital [@taniguchi2024]. Diabetes increases the risk of active TB, with a relative risk of `r N$jeon_rr$text` in cohort studies [@jeon2008]. Diabetes also raises the risk of failure and death during treatment, with a relative risk of `r N$baker_rr$text` [@baker2011]. In an urban setting in Indonesia, `r N$alis_dm$text` of 737 patients with pulmonary TB had diabetes. After six months, sputum cultures were more often positive among patients with diabetes [@alisjahbana2007]. A history of TB is associated with chronic obstructive pulmonary disease in adults, with a pooled odds ratio of `r N$byrne_or$text` [@byrne2015]. Each one-unit increase in body mass index is associated with a `r N$lonn_bmi$text` lower incidence of TB [@lonnroth2010]. Among patients tested in Jogjakarta in 2006, HIV prevalence was `r N$mah_hiv$text` [@mahendradhata2008].
+
+TB is also a disease of poverty. HIV infection, malnutrition, diabetes, and poor living and working conditions are among the risk factors and social determinants that point to groups needing protection [@lonnroth2009]. Men carry a larger share of prevalent disease. A meta-analysis of prevalence surveys found a male-to-female ratio of `r N$horton_mf$text` for bacteriologically positive TB, with the highest ratios in South-East Asia [@horton2016]. After Indonesia introduced universal health coverage, `r N$fuady_cat$text` of households affected by TB faced catastrophic total costs. The proportion was `r N$fuady_poor$text` among poor households and `r N$fuady_nonpoor$text` among non-poor households, while `r N$fuady_mdr$text` of households affected by multidrug-resistant TB also faced catastrophic costs [@fuady2018]. In Indonesia, the estimated total cost of a TB episode per patient was USD `r N$vdh_tb$text`, and the estimated total cost for multidrug-resistant TB was USD `r N$vdh_mdr$text` [@vandenhof2016].
+
+## What insurance claims can show {#sec-intro-claims}
+
+JKN is a single-payer scheme, and BPJS Kesehatan releases claims for a sample of members. The sample describes service use across regions, but socioeconomic information is limited and diagnostic information varies in quality [@fatimah2025]. Claims cannot show bacteriological results, treatment start or end, treatment outcomes, or programme drug dispensing. Claims show who reaches a facility that files a claim and what services follow. Claims also show the span of contact, recorded conditions and hospital episode costs. A single diagnosis code can misclassify a patient, and the analysis does not require repeated codes. The paper describes the same features using ten years of the sample, 2015 to 2024.
+
+## Research questions {#sec-rq}
+
+The study addresses six research questions (@tbl-rq). The first three describe the population served and changes in the number served, service use, and continuity of contact, respectively. The fourth describes recorded drug resistance, HIV, comorbidity and in-hospital outcomes. The fifth describes costs visible in claims. The sixth examines inequality in service use across membership segments, provinces and islands. Chapter 2 states what each question should show in claims and why.
+
+```{r}
+#| label: tbl-rq
+#| tbl-cap: "Research questions and the evidence used for each"
+rq <- data.frame(
+  RQ = paste0("RQ", 1:6),
+  `Research question` = c(
+    "How many people with TB were served by JKN in 2015-2024, how did the number change, and who and where are the patients?",
+    "How do served people use JKN services: primary care, hospital outpatient and inpatient care, length of stay, type and ownership of the hospital, and referral?",
+    "How long does contact with TB services last, and how many patients disengage early?",
+    "How often are drug resistance, HIV, other conditions and death in hospital recorded, and how do they differ by form of TB?",
+    "What do TB services cost JKN as far as claims show, which settings and patients account for the cost, and how concentrated is the cost?",
+    "Is service use unequal across membership segments, provinces and islands?"),
+  `Evidence in Chapter 5` = c(
+    "@sec-rq1: the two samples, patients per year, forms of TB, age and sex, provinces and districts, the national comparison",
+    "@sec-rq2: visits by level, visits per patient, length of stay, hospital type and ownership, referral, registration near home",
+    "@sec-rq3: span of contact, six-month contact proxy, early disengagement proxy",
+    "@sec-rq4: drug-resistance marker, HIV, comorbidities, other claims of the same patients, death in hospital",
+    "@sec-rq5: verified amount by year, form and setting, INA-CBG groups, concentration of spending",
+    "@sec-rq6: representation, served rate by province and segment, concentration index, use and cost by group"),
+  check.names = FALSE)
+tab(rq)
+```
+
+*Note.* FKTP, *Fasilitas Kesehatan Tingkat Pertama* (primary care); FKRTL, *Fasilitas Kesehatan Rujukan Tingkat Lanjut* (hospital). *Source:* this study.
+
+All population figures are national projections from the samples, weighted using the sample weight PSTV15. Sample counts of patients, claims and deaths are labelled as sample counts. The paper describes the population served by JKN, not the burden of TB in the community. The data do not include people who are undiagnosed, receive care outside JKN or never reach a facility that files a claim.

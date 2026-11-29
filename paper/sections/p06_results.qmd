@@ -1,0 +1,455 @@
+# Results {#sec-results}
+
+## The served population at a glance {#sec-overview}
+
+**JKN served many people with TB across all provinces. Half of the patients were men, most reached hospitals, and patients with subsidised membership were served least often.** The cohort file projects `r N$n_wt$text` patients served in 2015-2024. In the regular sample, the annual number of patients with a TB-coded hospital claim rose from `r N$reg15$text` in 2015 to `r N$reg24$text` in 2024 (@tbl-headline). Men accounted for `r N$male_pat$text` of patients. The median age at the first TB claim was `r N$age_med$text` years, and `r N$ever_inp$text` of patients were hospitalised at least once.
+
+```{r}
+#| label: tbl-headline
+#| tbl-cap: "Headline figures of the report"
+tab(data.frame(
+  Indicator = c("Patients served, 2015-2024 (cohort file, weighted)", "Patients with a TB-coded hospital claim in 2024 (regular sample, weighted)",
+                "Men among the patients", "Median age at the first TB claim", "Patients who used both primary care and hospital", "Patients ever hospitalised",
+                "Median span between first and last TB claim", "Contact of six months or more (proxy)", "Case fatality in hospital, meningeal TB",
+                "Verified amount of TB hospital claims, 2015-2024", "Share of the amount carried by the most expensive 10% of patients",
+                "Served rate, informal self-paying against central-subsidised members"),
+  Value = c(N$n_wt$text, N$reg24$text, N$male_pat$text, paste(N$age_med$text, "years"), N$cov_both$text, N$ever_inp$text, paste(N$span_med$text, "days"), N$sixm$text,
+            N$cfr_a17$text, paste("IDR", N$cost_tb$text, "billion"), N$par10$text, paste0(N$rate_pbpu$text, " against ", N$rate_apbn$text, " per 1,000")),
+  check.names = FALSE))
+```
+
+*Note.* Cost uses the verified amount (FKL48) of hospital claims and excludes the programme's first-line drugs. *Source:* BPJS Kesehatan Sample Data, TB cohort and regular sample, 2015-2024; this study.
+
+## RQ1: How many people were served, how did the number change, and who and where are they? {#sec-rq1}
+
+### Patients served per year {#sec-rq1-trend}
+
+**The regular sample shows a rise to 2018, a fall in 2020 and 2021, and a recovery to a level above 2019.** The weighted count of patients with a TB-coded hospital claim was `r N$reg15$text` in 2015, `r N$reg18$text` in 2018 and `r N$reg19$text` in 2019. The count fell to `r N$reg20$text` in 2020 and `r N$reg21$text` in 2021, a fall of `r N$reg_fall$text` from 2019 to 2021. The count rose to `r N$reg22$text` in 2022, `r N$reg23$text` in 2023 and `r N$reg24$text` in 2024, an increase of `r N$reg_gain$text` over 2019 (@fig-trend-samples; companion @tbl-trend-reg in the Appendix). National programme notifications follow the same pattern. The programme recorded `r N$who_n19$text` cases in 2019, `r N$who_n20$text` in 2020, `r N$who_n21$text` in 2021 and `r N$who_n24$text` in 2024 [@whodata2026]. The early rise coincides with the scheme's first years after the 2014 start, so enrolment as well as disease partly explains the rise.
+
+```{r}
+#| label: fig-trend-samples
+#| fig-cap: "**Patients served per year, regular sample against cohort file, 2015-2024.** Weighted patients with an active TB code in a hospital claim, the same case definition in both samples. The cohort file is a draw seeded in 2019, so the two curves meet in 2019 and diverge at both ends. Companion: @tbl-trend-reg. Source: BPJS Kesehatan Sample Data, TB cohort and regular sample, 2015-2024."
+#| fig-width: 8
+#| fig-height: 5
+f_trend_samples()
+```
+
+**The curve of the cohort file peaks in 2019 because of how the file was drawn, not because of the epidemic.** The cohort file projects `r N$coh19$text` patients in 2019 and `r N$coh24$text` in 2024, a ratio of `r N$coh_ratio$text`; the regular sample shows `r N$reg19$text` and `r N$reg24$text` in the same years (@fig-cohort-year). The stable cohort of `r N$stable_n$text` patients, observed from 2016 or earlier and still in contact in 2023 or later, shows no peak in 2019. The weighted number was `r N$stab18$text` in 2018, `r N$stab19$text` in 2019 and `r N$stab22$text` in 2022. The cohort file's yearly counts therefore describe the patients served around 2019, not a trend. Later annual figures from the cohort file are labelled with that limitation.
+
+```{r}
+#| label: fig-cohort-year
+#| fig-cap: "**Patients per year in the cohort file (panel A) and the stable cohort (panel B).** Weighted patients with an active TB claim in the year, hospital and primary care together; the two panels have different scales. The stable cohort is made of the patients whose first claim is in 2016 or earlier and who are still in contact in 2023 or later, and the counts stay between about 1,400 and 4,400 in every year. Companion: @tbl-trend-cohort. Source: BPJS Kesehatan Sample Data, TB cohort, 2015-2024."
+#| fig-width: 8
+#| fig-height: 8
+f_cohort_year()
+```
+
+### The national comparison {#sec-rq1-gap}
+
+**Claims reach a large part of the national burden, and the two counts measure different things.** In 2024, the regular sample projects `r N$reg24$text` patients with a TB-coded hospital claim, compared with `r N$who_notif$text` cases notified to the programme and `r N$who_inc$text` estimated incident cases [@whodata2026] (@tbl-gap). The claims count patients with any TB code in any hospital claim diagnosis field, including repeat patients and patients in treatment. Notifications count new and relapse cases, so notifications and claims counts cannot be compared one to one. The cohort file's new patients in 2024 (`r N$new24$text`) follow the file's draw and appear only because the first analysis printed the figure.
+
+```{r}
+#| label: tbl-gap
+#| tbl-cap: "Tuberculosis in the claims and in the national statistics, 2024"
+t_gap()
+```
+
+*Note.* The WHO figures come from the WHO Global Tuberculosis Programme's data download for Indonesia. *Source:* BPJS Kesehatan Sample Data, regular sample and TB cohort; WHO tuberculosis data.
+
+### Forms of TB {#sec-rq1-forms}
+
+**Pulmonary TB makes up three in four patients, and the pulmonary diagnosis was confirmed in two in three.** Pulmonary TB confirmed (A15) was the heaviest form recorded for `r N$a15$text` of patients. The other groups were pulmonary TB clinical or unconfirmed (A16) for `r N$a16$text`, other extrapulmonary TB (A18) for `r N$a18$text`, miliary and disseminated TB (A19) for `r N$a19$text`, and meningeal and nervous system TB (A17) for `r N$a17$text` (@fig-strata; companion @tbl-strata). The confirmed code appears for `r N$conf_share$text` of patients with pulmonary TB. WHO notifications show a lower share for 2024, with `r N$who_conf$text` of new pulmonary cases bacteriologically confirmed [@whodata2026]. The claims-based share uses the heaviest form recorded over ten years and depends on hospital coding practice, so the shares measure different things.
+
+```{r}
+#| label: fig-strata
+#| fig-cap: "**Patients by the heaviest form of TB recorded, 2015-2024.** Weighted unique patients of the cohort file; the label gives the number and the share. A15, pulmonary TB confirmed bacteriologically; A16, pulmonary TB without confirmation; A18, other extrapulmonary TB; A19, miliary TB; A17, TB of the nervous system and meninges. Companion: @tbl-strata. Source: BPJS Kesehatan Sample Data, TB cohort, 2015-2024."
+#| fig-width: 8
+#| fig-height: 4
+f_strata()
+```
+
+### Age and sex {#sec-rq1-agesex}
+
+**Served patients are slightly more often men than the general JKN population, and the age profile covers children, working-age adults and older people.** Men account for `r N$male_pat$text` of patients versus `r N$male_gen$text` of members, a representation index of `r N$male_repr$text` (@tbl-characteristics). Median age at the first TB claim is `r N$age_med$text` years (first to third quartile, `r N$age_q1$text` to `r N$age_q3$text`). Children under 18 account for `r N$u18_pat$text` of patients versus `r N$u18_gen$text` of members. People aged 60 or older are `r N$o60_pat$text` of patients and `r N$o60_gen$text` of members; adults aged 18 to 39 are `r N$a1839_pat$text` and `r N$a1839_gen$text`, respectively (@fig-pyramid). The male share corresponds to a male-to-female ratio of `r N$mf_ratio$text`, well below the ratio of `r N$horton_mf$text` in prevalence surveys [@horton2016]. Claims record service users, while surveys also find non-users, so the gap may reflect men who do not reach a facility filing a claim.
+
+```{r}
+#| label: fig-pyramid
+#| fig-cap: "**Age and sex of served patients.** Weighted unique patients; age is the age in the year of the first TB claim. Source: BPJS Kesehatan Sample Data, TB cohort, 2015-2024."
+#| fig-width: 8
+#| fig-height: 5
+f_pyramid()
+```
+
+```{r}
+#| label: tbl-characteristics
+#| tbl-cap: "Characteristics of served TB patients and of the general JKN population"
+t_characteristics()
+```
+
+*Note.* Unique patients, weighted, % of each column. Sample numbers: FKTP `r N$n1_fktp$text`, FKRTL `r N$n1_fkrtl$text`, all cohort patients `r N$n1_all$text` and `r N$n1_gen$text` members of the general population. The diagnostic group applies only to patients. *Source:* BPJS Kesehatan Sample Data, TB cohort and regular sample, 2015-2024.
+
+### Provinces and districts {#sec-rq1-geo}
+
+**Java holds most patients, in line with the size of its population, and five provinces carry three in five patients.** Java accounts for `r N$java_pat$text` of patients, compared with `r N$java_gen$text` of members (@fig-island). The five provinces with the most patients, Jawa Barat, Jawa Timur, Jawa Tengah, DKI Jakarta and Banten, account for `r N$top5$text` (@tbl-prov-top). Sumatra accounts for `r N$sum_pat$text`. Among districts, the Regency of Bogor has the most patients, `r N$dist1$text` weighted, followed by the City of East Jakarta (`r N$dist2$text`) and the Regency of Bekasi (`r N$dist3$text`) (@tbl-district-top).
+
+```{r}
+#| label: fig-island
+#| fig-cap: "**Served patients by island of residence.** Weighted unique patients of the cohort file; the label gives the number and the share. Source: BPJS Kesehatan Sample Data, TB cohort, 2015-2024."
+#| fig-width: 8
+#| fig-height: 4
+f_island()
+```
+
+```{r}
+#| label: tbl-prov-top
+#| tbl-cap: "The 12 provinces with the most served patients"
+t_prov_top()
+```
+
+*Note.* Unique patients served at any time in 2015-2024. *Source:* BPJS Kesehatan Sample Data, TB cohort, 2015-2024.
+
+```{r}
+#| label: tbl-district-top
+#| tbl-cap: "The 20 districts with the most served patients"
+t_district_top()
+```
+
+*Note.* Kabupaten, regency; Kota, city. District denotes residence (PSTV10), with district names based on the statistics office (BPS) codes. *Source:* BPJS Kesehatan Sample Data, TB cohort, 2015-2024.
+
+## RQ2: How do served people use JKN services? {#sec-rq2}
+
+### Visits by level of care {#sec-rq2-visits}
+
+**Hospital outpatient visits are the largest volume of TB care in claims, and a patient makes `r N$visits_mean$text` visits on average.** Over ten years, hospital outpatient visits account for `r N$vis_out$text` of the weighted TB visits, primary-care claims `r N$vis_fktp$text` and hospital inpatient episodes `r N$vis_inp$text` (@fig-util). Patients average `r N$visits_mean$text` TB visits across all settings. Mean visits per patient rise with the severity of the form: `r N$vr_a17$text` for meningeal TB and `r N$vr_a19$text` for miliary TB, compared with `r N$vr_a15$text` for confirmed pulmonary TB and `r N$vr_a16$text` for pulmonary TB without confirmation (@tbl-visit-rate). The cohort file's draw limits interpretation of yearly volumes to proportions (@sec-rq1-trend).
+
+```{r}
+#| label: fig-util
+#| fig-cap: "**TB visits per year by level of care.** Weighted visits and claims with an active TB code: primary care (FKTP), hospital outpatient and hospital inpatient. The yearly volume follows the construction of the cohort file. Source: BPJS Kesehatan Sample Data, TB cohort, 2015-2024."
+#| fig-width: 8
+#| fig-height: 5
+f_util()
+```
+
+```{r}
+#| label: tbl-visit-rate
+#| tbl-cap: "Visits per patient and hospitalisation by diagnostic group"
+t_visit_rate()
+```
+
+*Note.* Mean visits per patient in the sample; hospitalisation is the share of patients with at least one inpatient episode. *Source:* BPJS Kesehatan Sample Data, TB cohort, 2015-2024.
+
+**Most patients use primary care and the hospital, and a quarter go to the hospital alone.** Across all patients, `r N$cov_both$text` used both levels, `r N$cov_fkrtl$text` hospital care alone and `r N$cov_fktp$text` primary care alone (@tbl-coverage). Among the patients, `r N$ever_inp$text` (`r N$ever_inp_n$text` weighted) were hospitalised at least once, with the share reaching `r N$inp_a17$text` for meningeal TB.
+
+```{r}
+#| label: tbl-coverage
+#| tbl-cap: "Use of primary care and hospital by patient"
+t_coverage()
+```
+
+*Note.* Unique patients, weighted. *Source:* BPJS Kesehatan Sample Data, TB cohort, 2015-2024.
+
+### Length of stay, type and ownership of the hospital {#sec-rq2-stay}
+
+**Meningeal TB needs the longest stays, and the largest hospitals keep patients longest.** The mean stay was `r N$los_a17$text` days for meningeal TB (median `r N$los_a17_med$text`), compared with `r N$los_a15$text` days for confirmed pulmonary TB (@tbl-los). Class A stays averaged `r N$los_clsA$text` days, compared with `r N$los_clsC$text` in class C and `r N$los_clsD$text` in class D (@tbl-los-class). General hospitals account for `r N$gen_hosp$text` of hospital claims. Public and private facilities account for `r N$pub_own$text` and `r N$priv_own$text`, respectively. Emergency-department visits were a small share of hospital visits, at `r N$igd19$text` in 2019 and `r N$igd24$text` in 2024 (@tbl-emergency).
+
+```{r}
+#| label: tbl-los
+#| tbl-cap: "Length of inpatient stay by diagnostic group"
+t_los()
+```
+
+*Note.* Days per inpatient episode, calculated as discharge date minus admission date and limited to 0 to 365 days, for episodes with a TB code in the admission or primary diagnosis. *Source:* BPJS Kesehatan Sample Data, TB cohort, 2015-2024.
+
+```{r}
+#| label: tbl-los-class
+#| tbl-cap: "Length of inpatient stay by hospital class"
+t_los_class()
+```
+
+*Note.* Days per inpatient episode. *Source:* BPJS Kesehatan Sample Data, TB cohort, 2015-2024.
+
+```{r}
+#| label: tbl-emergency
+#| tbl-cap: "Emergency-department visits among the TB hospital visits"
+t_emergency()
+```
+
+*Note.* Emergency-department visits are a proxy for acute events. *Source:* BPJS Kesehatan Sample Data, TB cohort, 2015-2024.
+
+### Referral and registration near home {#sec-rq2-referral}
+
+**From 2019 to 2023, six to seven in ten hospital visits came by referral from primary care, and the referral stayed in the district.** The share of hospital visits with a primary-care referral was `r N$ref18$text` in 2018, `r N$ref20$text` in 2020 and `r N$ref23$text` in 2023 (@fig-refrate); the referral link is filled only in those years. Among inpatient episodes, `r N$ref_hosp$text` were referred by a hospital and `r N$ref_pusk$text` by a puskesmas (@tbl-referrer). The claim does not show whether the referring hospital also admitted the patient. Of the referred inpatient episodes, `r N$ref_same$text` stayed in the district, `r N$ref_cross$text` crossed a district boundary within the province and `r N$ref_prov$text` crossed a province boundary (@fig-refgeo). Of the members, `r N$mf_kab$text` were registered with a primary-care facility in the member's district of residence. The share is lowest in DKI Jakarta, Papua and Jawa Barat (@tbl-mf, @fig-mfprov).
+
+```{r}
+#| label: fig-refrate
+#| fig-cap: "**Share of hospital visits by referral from primary care, 2018-2023.** Hospital visits with a referral from a primary-care facility as a share of all hospital visits; the referral link is recorded only in these years. Source: BPJS Kesehatan Sample Data, TB cohort, 2018-2023."
+#| fig-width: 8
+#| fig-height: 4
+f_refrate()
+```
+
+```{r}
+#| label: tbl-referrer
+#| tbl-cap: "Type of facility that referred an inpatient episode"
+t_referrer()
+```
+
+*Note.* Inpatient episodes in the sample; the six most frequent types are shown. *Source:* BPJS Kesehatan Sample Data, TB cohort, 2015-2024.
+
+```{r}
+#| label: fig-refgeo
+#| fig-cap: "**Geography of the referral of inpatient episodes.** Location of the referring facility against the facility that admitted the patient. Source: BPJS Kesehatan Sample Data, TB cohort, 2015-2024."
+#| fig-width: 8
+#| fig-height: 3.6
+f_refgeo()
+```
+
+```{r}
+#| label: tbl-mf
+#| tbl-cap: "Registration of members near their home"
+t_mf()
+```
+
+*Note.* Member rows of the cohort file, `r N$mf_rows$text`: residence (PSTV09 and PSTV10) compared with facility of registration (PSTV13 and PSTV14). *Source:* BPJS Kesehatan Sample Data, TB cohort, 2015-2024.
+
+```{r}
+#| label: fig-mfprov
+#| fig-cap: "**The 12 provinces where the fewest members are registered with a facility in their own district.** A low share marks members who register outside the district of residence. Source: BPJS Kesehatan Sample Data, TB cohort, 2015-2024."
+#| fig-width: 8
+#| fig-height: 4.5
+f_mfprov()
+```
+
+## RQ3: How long does contact last, and how many patients disengage early? {#sec-rq3}
+
+**The median span between the first and the last TB claim is `r N$span_med$text` days, and one patient in five has a single contact.** The first and third quartiles of the span of contact are `r N$span_q1$text` and `r N$span_q3$text` days, and the median TB claim count is `r N$contacts_med$text`. Among patients, `r N$dur0$text` have one contact only, `r N$dur1$text` a span of 1 to 59 days, `r N$dur2$text` of 60 to 179 days, `r N$dur3$text` of 180 to 365 days and `r N$dur4$text` more than 365 days (@fig-duration). The standard regimen lasts six months [@whods2022]. Among eligible patients (`r N$elig_n$text`), `r N$sixm$text` show contact of six months or more, while `r N$early$text` meet the early disengagement proxy, defined as a span under 60 days and at most two TB claims.
+
+```{r}
+#| label: fig-duration
+#| fig-cap: "**Span between the first and the last TB claim.** Weighted unique patients. The standard regimen for drug-susceptible TB lasts six months, about 180 days. Source: BPJS Kesehatan Sample Data, TB cohort, 2015-2024."
+#| fig-width: 8
+#| fig-height: 4.5
+f_duration()
+```
+
+**Contact is longest for the extrapulmonary and meningeal forms and shortest for pulmonary TB without confirmation.** The share of patients with at least six months of contact is `r N$comp_a19$text` for miliary TB, `r N$comp_a17$text` for meningeal TB and `r N$comp_a18$text` for other extrapulmonary TB. The shares are `r N$comp_a15$text` for confirmed and `r N$comp_a16$text` for unconfirmed pulmonary TB (@fig-completion). The share is `r N$comp_nonpbi$text` among members outside subsidised segments and `r N$comp_pbi$text` among subsidised members (@tbl-completion-seg). The six-month contact proxy measures contact with services that file claims. The programme reports successful treatment for `r N$who_succ_pct$text` of patients who started treatment in 2023 and loss to follow-up for `r N$who_lost_pct$text` [@whodata2026]. The gap between the proxy and the programme figure reflects treatment that produces no claim. The proxy cannot measure cure or loss.
+
+```{r}
+#| label: fig-completion
+#| fig-cap: "**Patients with contact of six months or more, by diagnostic group.** Share of the eligible patients, whose first TB claim was at least 168 days before the end of the data, with a span of contact of 168 days or more; groups with fewer than 200 eligible patients are not shown. This is a proxy based on the pattern of claims, not treatment completion. Source: BPJS Kesehatan Sample Data, TB cohort, 2015-2024."
+#| fig-width: 8
+#| fig-height: 4
+f_completion()
+```
+
+```{r}
+#| label: tbl-completion-seg
+#| tbl-cap: "Contact of six months or more by membership group"
+t_completion_seg()
+```
+
+*Note.* Eligible patients in the sample. *Source:* BPJS Kesehatan Sample Data, TB cohort, 2015-2024.
+
+## RQ4: How often are drug resistance, HIV, other conditions and death in hospital recorded? {#sec-rq4}
+
+### Drug resistance {#sec-rq4-resistance}
+
+**A resistance marker is recorded for fewer than one patient in 250; patients with a marker are hospitalised three in four times and cost five times as much.** Claims record the U8x marker for `r N$mdr_n$text` patients in the sample, `r N$mdr_pct$text` of the cohort (@tbl-resistance). Median cost per patient is IDR `r N$mdr_med$text` for patients with a marker, compared with IDR `r N$nomdr_med$text` for other patients. Hospitalisation occurred in `r N$mdr_inp$text` of patients with a marker and `r N$nomdr_inp$text` of other patients (@tbl-cost-mdr). Claims record the supplementary marker inconsistently. The figure is therefore a noisy lower bound, not a validated count of resistant TB. The programme manages most drug-resistant TB outside claims. The direction agrees with reported patient burdens: an episode of multidrug-resistant TB cost USD `r N$vdh_mdr$text`, compared with USD `r N$vdh_tb$text` [@vandenhof2016], and treatment success was `r N$indarti_succ$text` in a hospital cohort in East Java [@indarti2022].
+
+```{r}
+#| label: tbl-resistance
+#| tbl-cap: "Drug-resistance marker and special-drug claims"
+t_resistance()
+```
+
+*Note.* The marker is a code U8x in any diagnosis field of a TB visit. Claims with a special drug carry a drug code in FKL44. The count excludes claims with the value NONE. *Source:* BPJS Kesehatan Sample Data, TB cohort, 2015-2024.
+
+```{r}
+#| label: tbl-cost-mdr
+#| tbl-cap: "Cost and hospitalisation of patients with and without a resistance marker"
+t_cost_mdr()
+```
+
+*Note.* Verified amount (FKL48) across all of a patient's hospital TB claims with a positive amount. *Source:* BPJS Kesehatan Sample Data, TB cohort, 2015-2024.
+
+### HIV {#sec-rq4-hiv}
+
+**An HIV code is recorded for one TB patient in 65, about half the share that WHO estimates.** An HIV code (B20 to B24) appears in TB visits for `r N$hiv_n$text` patients, `r N$hiv_pct$text` of the cohort, and `r N$hiv_wt$text` patients weighted (@tbl-tbhiv). The share is highest for meningeal TB (`r N$hiv_a17$text`) and lowest for pulmonary TB without confirmation (`r N$hiv_a16$text`). WHO estimates that `r N$who_tbhiv$text` of incident TB cases in Indonesia in 2024 were among people living with HIV. The programme found `r N$who_hivpos$text` positive results among `r N$who_hivtested$text` tested notified patients, representing `r N$who_hivtest_share$text` of notified patients [@whodata2026]. HIV is probably under-recorded in TB claims because HIV care runs through a separate programme. An earlier study in Jogjakarta found a prevalence of `r N$mah_hiv$text` among tested TB patients [@mahendradhata2008]. In the scan of all cohort patients' hospital claims, an HIV code appears for `r N$comorb_hiv$text` of patients scanned. The share is larger because the scan covers the whole record.
+
+```{r}
+#| label: tbl-tbhiv
+#| tbl-cap: "HIV code among TB patients by diagnostic group"
+t_tbhiv()
+```
+
+*Note.* Patients in the sample with an HIV code (B20 to B24) in a TB visit. The table omits groups with fewer than 200 patients. *Source:* BPJS Kesehatan Sample Data, TB cohort, 2015-2024.
+
+### Other conditions and the other claims of the same patients {#sec-rq4-comorbid}
+
+**Chronic respiratory disease, hypertension and diabetes are the conditions recorded most often, and four patients in ten have at least one.** Among the `r N$n_scan$text` patients with a hospital claim, `r N$cm_copd$text` have a code for chronic obstructive pulmonary disease or asthma, `r N$cm_ht$text` for hypertension, `r N$cm_dm$text` for diabetes, `r N$cm_ca$text` for cancer and `r N$cm_mal$text` for malnutrition (@fig-comorbid). Claims record at least one of nine condition groups for `r N$cm_any$text` of patients and three or more for `r N$cm_3$text` (@fig-comocount). The diabetes share is below the `r N$alis_dm$text` found through screening in an Indonesian city [@alisjahbana2007], consistent with a lower bound from claims. TB's association with chronic respiratory disease [@byrne2015], diabetes [@jeon2008] and low body mass [@lonnroth2010] makes the three groups the ones to monitor first.
+
+```{r}
+#| label: fig-comorbid
+#| fig-cap: "**Conditions recorded in the hospital claims of TB patients.** Share of the patients with at least one hospital claim; conditions are looked up in the admission and secondary diagnosis fields. The shares are lower bounds. Source: BPJS Kesehatan Sample Data, TB cohort, 2015-2024."
+#| fig-width: 8
+#| fig-height: 4.5
+f_comorbid()
+```
+
+```{r}
+#| label: fig-comocount
+#| fig-cap: "**Number of condition groups recorded per patient.** Share of the patients with at least one hospital claim; a patient with empty diagnosis fields has no condition. Source: BPJS Kesehatan Sample Data, TB cohort, 2015-2024."
+#| fig-width: 8
+#| fig-height: 3.8
+f_comocount()
+```
+
+**Hospital visits coded with a diagnosis other than TB outnumber the TB-coded visits.** Other diagnoses account for `r N$other_share$text` of the patients' hospital visits. The most common groups are health-service contact codes (`r N$chap_z$text`), empty or unclassified diagnoses (`r N$chap_lain$text`), respiratory diseases (`r N$chap_j$text`) and cardiovascular diseases (`r N$chap_i$text`) (@fig-tb-vs-other). The year 2023 has far fewer visits of both kinds than other years, as in every cohort file table by year.
+
+```{r}
+#| label: fig-tb-vs-other
+#| fig-cap: "**Hospital visits of TB patients coded as TB and coded otherwise.** Weighted visits per year, all hospital claims of the cohort patients. Source: BPJS Kesehatan Sample Data, TB cohort, 2015-2024."
+#| fig-width: 8
+#| fig-height: 4.5
+f_tb_vs_other()
+```
+
+### Death in hospital {#sec-rq4-mortality}
+
+**One inpatient episode in five for meningeal TB ends in death, and one in eight for miliary TB.** In-hospital case fatality is `r N$cfr_a17$text` for meningeal TB and `r N$cfr_a19$text` for miliary TB, compared with `r N$cfr_a15$text` for confirmed and `r N$cfr_a16$text` for unconfirmed pulmonary TB and `r N$cfr_a18$text` for other extrapulmonary TB (@fig-cfr). The gradient follows the severity of the forms. Tuberculous meningitis is the most lethal and disabling form of TB [@wilkinson2017]. A Japanese nationwide inpatient database recorded in-hospital deaths for `r N$tani_pct$text` of patients with miliary TB [@taniguchi2024], a higher share than `r N$cfr_a19$text` in the cohort file. The claims record `r N$deaths_hosp$text` deaths in hospital and `r N$deaths_pstv$text` patients with a year of death (@tbl-mortality). The year-of-death field records deaths in 2019 to 2022 and 2024 only, so the field cannot show a trend. Mortality is crude and a lower bound.
+
+```{r}
+#| label: fig-cfr
+#| fig-cap: "**Case fatality in hospital by diagnostic group.** Share of the inpatient episodes with a TB code in the admission or primary diagnosis that ended in death in hospital (discharge status 3); groups with fewer than 100 episodes are not shown. Source: BPJS Kesehatan Sample Data, TB cohort, 2015-2024."
+#| fig-width: 8
+#| fig-height: 4
+f_cfr()
+```
+
+```{r}
+#| label: tbl-mortality
+#| tbl-cap: "Hospitalisation and mortality indicators"
+t_mort()
+```
+
+*Note.* The sources for deaths are hospital claim discharge status and the year of death in the membership system. The records miss deaths in the community, so the figures are lower bounds. The figures do not represent population TB case fatality. *Source:* BPJS Kesehatan Sample Data, TB cohort, 2015-2024.
+
+## RQ5: What do TB services cost JKN? {#sec-rq5}
+
+**TB hospital claims cost IDR `r N$cost_tb$text` billion over ten years on the verified amount, three quarters of the amount for inpatient episodes, and the other claims of the same patients cost more than the TB claims.** In 2015-2024, the verified amount of TB-coded hospital claims was IDR `r N$cost_tb$text` billion, with `r N$inp_cost_pct$text` paid for inpatient episodes (@tbl-cost-group). The same patients' other hospital claims add IDR `r N$cost_other$text` billion, `r N$other_ratio$text` times the TB amount (@tbl-cost-split). Yearly amounts follow the cohort file's draw, at IDR `r N$cy2015$text` billion in 2015, IDR `r N$cy2019$text` billion in 2019 and IDR `r N$cy2024$text` billion in 2024 (@fig-cost-year). The mean amount per claim rose from IDR `r N$cm2022$text` in 2022 to IDR `r N$cm2023$text` in 2023.
+
+```{r}
+#| label: fig-cost-year
+#| fig-cap: "**Verified amount of TB hospital claims per year.** Weighted amount in IDR billion, outpatient and inpatient claims with an active TB code; the yearly pattern follows the construction of the cohort file and is not the trend of national spending. Source: BPJS Kesehatan Sample Data, TB cohort, 2015-2024."
+#| fig-width: 8
+#| fig-height: 4.5
+f_cost_year()
+```
+
+```{r}
+#| label: tbl-cost-split
+#| tbl-cap: "Spending on TB claims and on the other hospital claims of the same patients"
+t_cost_split()
+```
+
+*Note.* Weighted, 2015-2024; verified amount (FKL48). *Source:* BPJS Kesehatan Sample Data, TB cohort, 2015-2024.
+
+**The severe forms cost most per claim, and the pulmonary forms cost most in total because pulmonary forms are most common.** Inpatient claims for meningeal TB average IDR `r N$cg_a17_mean$text` (median `r N$cg_a17_med$text`), while claims for other extrapulmonary TB average IDR `r N$cg_a18_mean$text`. Confirmed pulmonary TB averages IDR `r N$cg_a15_mean$text` per inpatient claim, and confirmed and unconfirmed pulmonary forms together account for IDR `r N$cg_pulm_inp$text` billion of the inpatient amount (@tbl-cost-group). Outpatient claims cost about IDR `r N$out_med$text` in every form. Two INA-CBG groups for mild and moderate respiratory inflammation and infection account for `r N$cbg_resp$text` of the TB amount. The outpatient group for other minor chronic disease has the most claims, with `r N$cbg_chronic_n$text` claims in the sample (@tbl-cbg).
+
+```{r}
+#| label: tbl-cost-group
+#| tbl-cap: "Verified amount by diagnostic group and setting"
+t_cost_group()
+```
+
+*Note.* Weighted total in IDR billion. Counts and amounts per claim cover TB-coded hospital claims with a positive verified amount. *Source:* BPJS Kesehatan Sample Data, TB cohort, 2015-2024.
+
+**Spending is concentrated: the most expensive 1% of patients account for one-seventh of the amount and the most expensive 10% for nearly half.** The most expensive 1%, 5%, 10% and 20% of patients account for `r N$par1$text`, `r N$par5$text`, `r N$par10$text` and `r N$par20$text` of the verified TB amount (@tbl-pareto). The concentration follows the severe inpatient episodes and the patients with a resistance marker (@sec-rq4-resistance).
+
+```{r}
+#| label: tbl-pareto
+#| tbl-cap: "Concentration of the verified TB spending"
+t_pareto()
+```
+
+*Note.* Patients ranked by their verified TB amount. *Source:* BPJS Kesehatan Sample Data, TB cohort, 2015-2024.
+
+```{r}
+#| label: tbl-cbg
+#| tbl-cap: "The 15 INA-CBG groups with the most TB hospital claims"
+t_cbg()
+```
+
+*Note.* INA-CBG means Indonesian case-based groups. The table counts all claims in the group, including claims without an amount. *Source:* BPJS Kesehatan Sample Data, TB cohort, 2015-2024.
+
+## RQ6: Is service use unequal? {#sec-rq6}
+
+### Representation {#sec-rq6-repr}
+
+**Informal self-paying members are over-represented among patients by a factor of `r N$repr_pbpu$text`, and centrally subsidised members are under-represented by more than half.** The representation index is `r N$repr_pbpu$text` for informal self-paying members (PBPU), `r N$repr_apbn$text` for centrally subsidised members (PBI-APBN), `r N$repr_papua$text` for Maluku-Papua and `r N$repr_bali$text` for Bali-Nusa Tenggara (@fig-repr). Patients differ from the general population on every characteristic tested (@tbl-chisq). Differences are strongest by membership segment (Cramér's V `r N$cv_seg$text`).
+
+```{r}
+#| label: fig-repr
+#| fig-cap: "**Representation index of the patients against the general JKN population.** The share of patients divided by the share of members in each group; a value of 1 means proportional representation, values below 1 (rust) under-representation and values above 1 (navy) over-representation. Source: BPJS Kesehatan Sample Data, TB cohort and regular sample, 2015-2024."
+#| fig-width: 8
+#| fig-height: 7
+f_repr()
+```
+
+```{r}
+#| label: tbl-chisq
+#| tbl-cap: "Test of the difference between the profile of patients and of the general population"
+t_chisq()
+```
+
+*Note.* Chi-square test on the sample counts; with samples this large every difference is significant, so Cramér's V gives the size of the difference. *Source:* BPJS Kesehatan Sample Data, TB cohort and regular sample, 2015-2024.
+
+### Served rate by province and membership segment {#sec-rq6-rate}
+
+**The served rate varies about fivefold between provinces, from `r N$rp_bali$text` per 100,000 members in Bali to `r N$rp_dki$text` in DKI Jakarta.** The rate is the cumulative number of patients with a TB-coded hospital claim in 2015-2024 per 100,000 members of the province in the regular sample. After DKI Jakarta, the highest rates are in Gorontalo (`r N$rp_gor$text`), Jawa Barat (`r N$rp_jabar$text`), Kepulauan Riau (`r N$rp_kepri$text`) and Sulawesi Utara (`r N$rp_sulut$text`). After Bali, the lowest rates are in Papua (`r N$rp_papua$text`), Nusa Tenggara Barat (`r N$rp_ntb$text`) and Nusa Tenggara Timur (`r N$rp_ntt$text`) (@fig-rate-prov, @fig-prov-map). The served rate counts patients who reach hospitals filing claims, so low rates may reflect limited hospital access or lower need. Claims cannot distinguish the explanations.
+
+```{r}
+#| label: fig-rate-prov
+#| fig-cap: "**Served rate of TB per 100,000 members by province, regular sample, cumulative 2015-2024.** Cumulative patients with a TB-coded hospital claim over the members of the province; numerator and denominator come from the regular sample. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024."
+#| fig-width: 8
+#| fig-height: 8
+f_rate_prov()
+```
+
+```{r}
+#| label: fig-prov-map
+#| fig-cap: "**Map of the served rate of TB per 100,000 members by province, regular sample, cumulative 2015-2024.** A darker colour marks a higher rate. The map accompanies @fig-rate-prov. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; province boundaries of the ARC map set."
+#| fig-width: 8
+#| fig-height: 4
+f_prov_map()
+```
+
+**Informal self-paying members have the highest rate, and the two subsidised segments the lowest.** The cumulative rate per 1,000 members is `r N$rate_pbpu$text` for PBPU, `r N$rate_nw$text` for non-workers, `r N$rate_ppu$text` for PPU, `r N$rate_apbn$text` for PBI-APBN and `r N$rate_apbd$text` for PBI-APBD (@fig-ses). Subsidised members together have a rate of `r N$rate_pbi$text`, compared with `r N$rate_nonpbi$text` among other members, `r N$rate_ratio$text` times less. The concentration index of the served rate, ranked by segment from the poorest, is `r N$ci_served$text`. The positive value indicates concentration of the served rate among higher-ranked segments (@tbl-ci). The pattern runs opposite to the social gradient of the disease [@lonnroth2009]. The rate describes service use, not need.
+
+```{r}
+#| label: fig-ses
+#| fig-cap: "**Served rate of TB per 1,000 members by membership segment, regular sample, cumulative 2015-2024.** Cumulative patients with a TB-coded hospital claim over the members of the segment; PBI, subsidised segments. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024."
+#| fig-width: 8
+#| fig-height: 4
+f_ses()
+```
+
+```{r}
+#| label: tbl-ci
+#| tbl-cap: "Concentration index by outcome"
+t_ci()
+```
+
+*Note.* Kakwani index, range -1 to 1. Membership segment (PBI-APBN, PBI-APBD, PBPU, PPU, non-worker) determines rank. Household wealth does not determine rank. *Source:* BPJS Kesehatan Sample Data, TB cohort and regular sample, 2015-2024.
+
+### Use and cost once served {#sec-rq6-use}
+
+**Subsidised patients who are served are hospitalised more often and cost more per patient, a pattern that agrees with a later or more severe presentation but does not prove either.** Hospitalisation reached `r N$inp_pbi$text` among subsidised patients versus `r N$inp_nonpbi$text` among other patients. Median costs per patient are IDR `r N$cost_pbi$text` for subsidised patients and IDR `r N$cost_nonpbi$text` for others (@tbl-equity-use). The concentration index of hospitalisation among served patients is `r N$ci_inp$text`, close to zero. By island, the share of patients ever hospitalised is highest in Sulawesi (`r N$inp_sulawesi$text`), and visits per patient are highest in Java (`r N$vis_java$text`, against `r N$vis_mp$text` in Maluku-Papua).
+
+```{r}
+#| label: tbl-equity-use
+#| tbl-cap: "Use and cost of care by membership group and island"
+t_equity_use()
+```
+
+*Note.* Patients in the cohort file. Median cost per patient shown for membership groups only. *Source:* BPJS Kesehatan Sample Data, TB cohort, 2015-2024.

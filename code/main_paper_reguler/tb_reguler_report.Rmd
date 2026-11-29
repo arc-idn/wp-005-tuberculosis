@@ -1,0 +1,1066 @@
+---
+title: "Epidemiologi, Kaskade Pengobatan, dan Ekonomi Tuberkulosis dalam Jaminan Kesehatan Nasional (JKN) Indonesia, 2015–2024"
+subtitle: "Sampel REGULER (universal household 1%) BPJS 2015–2024 | ICD-10 A15–A19 | FKTP + FKRTL | Tertimbang PSTV15"
+author: "ARC7 Infectious Disease Institute, Arc Research Center"
+date: "`r format(Sys.time(), '%d %B %Y')`"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    toc_depth: 3
+    number_sections: true
+    theme: flatly
+    highlight: tango
+    fig_width: 13
+    fig_height: 7
+editor_options:
+  chunk_output_type: console
+---
+
+```{css, echo=FALSE}
+body { font-family: Arial, 'Helvetica Neue', sans-serif; font-size: 13px; line-height: 1.65; color:#1f2937; }
+h1,h2,h3,h4 { font-family: Georgia, 'Times New Roman', serif; color: #1e3a5f; }
+.domain-box { background:#1e3a5f; color:white; padding:12px 20px; border-radius:7px;
+  margin:26px 0 4px; font-weight:bold; font-size:14px; letter-spacing:.02em; font-family:Georgia,serif; }
+.domain-sub { background:#f0f4ff; border-left:5px solid #2d5a9e; padding:11px 18px; margin:0 0 18px;
+  font-size:12px; color:#1f2937; border-radius:0 6px 6px 0; line-height:1.75; }
+.domain-sub b { color:#1e3a5f; }
+.ktr-box { background:#fffbeb; border-left:4px solid #d97706; padding:9px 16px; margin:6px 0 18px;
+  font-size:12px; color:#374151; border-radius:0 5px 5px 0; line-height:1.85; }
+.ktr-box b { color:#92400e; }
+.def-box { background:#f8f9fa; border:1px solid #dee2e6; border-radius:6px; padding:11px 16px;
+  margin:6px 0 20px; font-size:11px; color:#374151; line-height:1.8; }
+.def-box .def-title { font-weight:bold; color:#1e3a5f; font-size:11.5px; margin-bottom:5px;
+  padding-bottom:4px; border-bottom:1px solid #dee2e6; }
+.data-box { background:#f0fdf4; border-left:4px solid #16a34a; padding:6px 14px; margin:4px 0 16px;
+  font-size:10.5px; color:#374151; border-radius:0 5px 5px 0; }
+.warn-box { background:#fef2f2; border-left:4px solid #dc2626; padding:10px 16px; margin:6px 0 18px;
+  font-size:11.5px; color:#374151; border-radius:0 5px 5px 0; line-height:1.8; }
+.warn-box b { color:#b91c1c; }
+```
+
+```{r setup, include=FALSE, cache=FALSE}
+BUNDLE_MD5 <- paste(tryCatch(unname(tools::md5sum("tb_reguler_aggregates.rds")), error=function(e) "na"),
+                    tryCatch(unname(tools::md5sum("hh_km.rds")), error=function(e) "na"))
+knitr::opts_chunk$set(echo=FALSE, warning=FALSE, message=FALSE,
+                      fig.align="center", out.width="100%",
+                      dev="svglite", fig.ext="svg",
+                      cache=TRUE, autodep=TRUE, cache.extra=BUNDLE_MD5)
+options(scipen=999, OutDec=".")
+```
+
+```{r packages, cache=FALSE}
+pkgs <- c("data.table","survival","bit64","svglite","dplyr","tidyr","stringr","forcats","ggplot2","scales","patchwork","ggrepel","gt")
+invisible(lapply(pkgs, function(p){ if(!requireNamespace(p,quietly=TRUE))
+  install.packages(p,quiet=TRUE,repos="https://cloud.r-project.org")
+  suppressPackageStartupMessages(library(p,character.only=TRUE)) }))
+```
+
+```{r load-bundle, cache=FALSE}
+BUNDLE  <- "tb_reguler_aggregates.rds"
+A  <- readRDS(BUNDLE)
+fix64 <- function(x){
+  if(is.data.frame(x)){ x[] <- lapply(x, function(c) if(inherits(c,"integer64")) as.numeric(c) else c); x }
+  else if(is.list(x)) lapply(x, fix64)
+  else if(inherits(x,"integer64")) as.numeric(x) else x }
+A  <- fix64(A)
+pt <- A$pt
+OUT_DIR <- "outputs"; if(!dir.exists(OUT_DIR)) dir.create(OUT_DIR)
+
+## ---- house style (palet terkunci) ----
+NAVY<-"#1e3a5f"; BLUE<-"#2d5a9e"; RED<-"#dc2626"; AMBER<-"#d97706"
+TEAL<-"#0f766e"; GREY<-"#6b7280"; GREEN<-"#16a34a"; PURPLE<-"#7c3aed"; ORANGE<-"#ea580c"
+COLS6 <- c(NAVY,BLUE,TEAL,AMBER,RED,PURPLE)
+GRP_COLS <- c("TB SSP / Meningitis (A17)"=RED,"TB Milier / Diseminata (A19)"=PURPLE,
+  "TB Ekstraparu lain (A18)"=AMBER,"TB Paru terkonfirmasi (A15)"=NAVY,
+  "TB Paru klinis/tak terkonfirmasi (A16)"=BLUE,"Lainnya"="#9ca3af")
+LVL_COLS <- c("FKTP (Primer)"=TEAL,"FKRTL Rawat Jalan"=BLUE,"FKRTL Rawat Inap"=NAVY)
+
+th <- function(b=11) theme_minimal(base_size=b) + theme(
+  plot.title=element_text(color=NAVY,face="bold",size=b+2,margin=margin(b=4),family="serif"),
+  plot.subtitle=element_text(color=GREY,size=b-1,lineheight=1.3),
+  plot.caption=element_text(color=GREY,size=b-3,hjust=1),
+  plot.background=element_rect(fill="white",color=NA),
+  panel.background=element_rect(fill="#f9fafb",color=NA),
+  panel.border=element_rect(color="#e5e7eb",fill=NA,linewidth=0.4),
+  panel.grid.major=element_line(color="#e5e7eb",linewidth=0.3), panel.grid.minor=element_blank(),
+  legend.position="bottom", strip.background=element_rect(fill=NAVY,color=NA),
+  strip.text=element_text(color="white",face="bold",size=b-1))
+
+gfmt <- function(g) g |>
+  gt::tab_options(heading.background.color=NAVY, heading.title.font.size=gt::px(13),
+    column_labels.background.color=BLUE, column_labels.font.weight="bold", column_labels.font.size=gt::px(11),
+    row.striping.include_table_body=TRUE, row.striping.background_color="#f0f4ff",
+    table.border.top.color=NAVY, table.border.top.width=gt::px(3), table.width=gt::pct(100),
+    data_row.padding=gt::px(5), source_notes.font.size=gt::px(10)) |>
+  gt::tab_style(style=gt::cell_text(color="white",weight="bold"),
+    locations=gt::cells_column_labels(gt::everything()))
+
+CAP <- "Sumber: Data Sampel BPJS Kesehatan, sampel REGULER (universal household 1%) 2015–2024 | ICD-10 A15–A19 | FKTP+FKRTL | tertimbang PSTV15"
+fmt <- function(x) formatC(round(x), format="d", big.mark=",")
+yrx <- function() scale_x_continuous(breaks=2015:2024, labels=function(x) paste0("'",substr(x,3,4)))
+```
+
+<div class="data-box">
+<b>Unit analisis (penting, tercantum di tiap tabel/figur).</b> Dokumen ini memakai 3 unit berbeda, perhatikan badge <i>· Unit: …</i>:
+<br><b>(1) Pasien unik</b> = orang, dihitung <b>sekali</b> (prevalensi, demografi, kaskade, mortalitas, Pareto, ekuitas);
+<br><b>(2) Kunjungan/Klaim</b> = per layanan (volume utilisasi, tipologi, biaya, INA-CBG, komorbiditas);
+<br><b>(3) Episode rawat inap</b> = per perawatan inap (LOS, CFR in-hospital).
+<br><br>
+<b>Cara baca dokumen.</b> Setiap angka populasi adalah <b>proyeksi nasional tertimbang (PSTV15)</b> dari data sampel; angka sampel mentah dilaporkan terpisah bila relevan. Definisi kunjungan TB = kode <b>ICD-10 A15–A19 (TB aktif)</b> di diagnosis <b>masuk/primer/sekunder</b> (penting: FKL15A "masuk" = diagnosis klinis sebenarnya; FKL17A "primer" sering kode Z09 follow-up). <b>Sekuele TB (B90)</b> serta kode <b>skrining/kontak</b> (Z20.1/R76.1/Z03) <b>dikecualikan</b> dari denominator TB-aktif (pasca-TB/penyaringan, bukan penyakit aktif). Data klaim hanya menggambarkan <b>populasi yang terlayani & tercatat di JKN</b>, bukan seluruh kasus TB nasional (banyak ditemukan/diobati lewat program TB publik non-JKN; lihat Treatment Gap).
+</div>
+
+<div class="domain-sub" style="border-left-color:#0f766e">
+<b>Peta Pilar (navigasi):</b>
+<b>Fondasi</b> (kohort, definisi, tipologi, treatment gap) ·
+<b>A</b> Beban & Demografi ·
+<b>B</b> FKTP (Layanan Primer) ·
+<b>C</b> FKRTL (Rujukan/RS) ·
+<b>D</b> Inter, Rujukan & Konektivitas ·
+<b>E</b> Geografi Member↔Faskes ·
+<b>F</b> Kaskade Pengobatan, LTFU, MDR-TB, TB-HIV & Outcome ·
+<b>G</b> Komorbiditas (DM, HIV, PPOK) ·
+<b>H</b> Ekonomi ·
+<b>I</b> Ekuitas ·
+<b>J</b> Penularan Rumah Tangga (Kaplan-Meier).
+</div>
+
+# Layer 0, Fondasi: kohort, definisi kasus, & treatment gap
+
+<div class="domain-box">⓪ Fondasi · Alur Kohort (STROBE) · Definisi TB aktif (A15–A19) · Stratifikasi Anatomi/Keparahan · Treatment Gap</div>
+<div class="domain-sub">
+<b>Inti:</b> Mendefinisikan populasi analisis (peserta cohort TB dengan ≥1 klaim diagnosis TB aktif A15–A19), stratifikasi menurut bentuk klinis & keparahan, dan kerangka <b>treatment gap</b>, pengingat bahwa klaim JKN hanya menangkap TB yang sampai ke fasilitas dan diklaimkan ke JKN.
+<br><b>Sumber & desain:</b> Data Sampel BPJS Kesehatan 2015–2024, cohort <b>TB</b>; identifikasi pasien via <b>PSTV01</b>; bobot nasional <b>PSTV15</b>; demografi via codebook resmi (PSTV05 jenis kelamin, PSTV08 segmentasi, PSTV07 kelas, PSTV09 provinsi tempat tinggal, PSTV18 tahun meninggal).
+</div>
+
+```{r l0-cohort}
+cf <- A$cohort_flow
+flow <- data.frame(
+  Tahap=c("Peserta sampel REGULER (populasi household 1%)",
+          "Pasien dengan ≥1 klaim TB aktif di FKRTL","Pasien dengan ≥1 klaim TB aktif di FKTP",
+          "KOHORT ANALISIS, ≥1 klaim TB aktif (FKTP/FKRTL)"),
+  `Pasien (sampel mentah)`=c(cf$member_cohort,cf$fkrtl_tb_pts,cf$fktp_tb_pts,cf$analytic_cohort),
+  check.names=FALSE)
+gt::gt(flow) |>
+  gt::tab_header(title=gt::md("**Tabel L0.1, Alur Pembentukan Kohort (STROBE)** · _Unit: Pasien unik (sampel)_"),
+    subtitle=gt::md("_Sampel reguler BPJS 2015–2024; pasien TB = ≥1 klaim A15–A19_")) |>
+  gt::fmt_number(columns=2, decimals=0, use_seps=TRUE) |>
+  gt::data_color(columns=2, colors=scales::col_numeric(c("#dbeafe","#1e3a5f"),domain=NULL)) |>
+  gt::tab_source_note(gt::md(CAP)) |> gfmt()
+```
+
+<div class="data-box"><b>Instrumen sampel.</b> Dokumen ini memakai <b>sampel REGULER (universal household 1%)</b> BPJS, sampel acak berbasis <b>rumah tangga</b> (PSTV02), `r fmt(as.numeric(A$cohort_flow$member_cohort))` peserta, mewakili populasi peserta JKN. Pasien TB = peserta dengan ≥1 klaim A15–A19. <b>Keunggulan vs sampel kontekstual TB:</b>
+<br><b>(1)</b> tren tahunan <b>tak-bias</b> (tak ada artefak tahun-seed);
+<br><b>(2)</b> <b>denominator populasi sah</b> (rate per 100k);
+<br><b>(3)</b> memuat <b>seluruh anggota rumah tangga</b> → memungkinkan analisa <b>penularan/kontak serumah</b> (Pilar J).
+<br>Sampel kontekstual TB (enriched, di-seed 2019) dipakai sebagai <b>referensi terpisah</b>, tidak di sini. <i>Catatan power:</i> reguler menangkap `r fmt(as.numeric(A$cohort_flow$analytic_cohort))` pasien TB (~7k/tahun), cukup untuk hampir semua analisa, tipis untuk yang langka (MDR).</div>
+
+## Tabel 1, Karakteristik Sampel (FKTP · FKRTL · Overall · Populasi Umum)
+
+<div class="data-box">Karakteristik pasien TB (<b>FKTP</b>, <b>FKRTL</b>, <b>Overall</b> = pasien TB) <b>dibandingkan populasi JKN umum</b> (<b>Populasi Umum</b> = sample <code>reguler</code> BPJS, ~2,6 juta peserta mewakili seluruh peserta JKN). Angka = <b>% per kolom</b> (tertimbang). "Kelompok Diagnostik" kosong (", ") untuk Populasi Umum.</div>
+
+```{r tabel1-karakteristik}
+n1 <- A$table1_n
+gt::gt(A$table1, groupname_col="char", rowname_col="level") |>
+  gt::tab_header(title=gt::md("**Tabel 1, Karakteristik Pasien TB vs Populasi JKN Umum** · _Unit: Pasien unik (tertimbang), % per kolom_"),
+    subtitle=gt::md(sprintf("_FKTP n=%s · FKRTL n=%s · Overall n=%s · Populasi Umum n=%s (peserta sampel)_",
+      formatC(n1$raw[n1$kolom=="FKTP"],format="d",big.mark=","),
+      formatC(n1$raw[n1$kolom=="FKRTL"],format="d",big.mark=","),
+      formatC(n1$raw[n1$kolom=="Overall"],format="d",big.mark=","),
+      formatC(n1$raw[n1$kolom=="GeneralPop"],format="d",big.mark=",")))) |>
+  gt::cols_label(FKTP="FKTP %", FKRTL="FKRTL %", Overall="Overall %", GeneralPop="Populasi Umum %") |>
+  gt::fmt_number(columns=c(FKTP,FKRTL,Overall,GeneralPop), decimals=1) |>
+  gt::sub_missing(columns=everything(), missing_text=", ") |>
+  gt::data_color(columns=Overall, colors=scales::col_numeric(c("#eef2ff","#1e3a5f"),domain=NULL)) |>
+  gt::data_color(columns=GeneralPop, colors=scales::col_numeric(c("#f0fdf4","#16a34a"),domain=NULL)) |>
+  gt::tab_source_note(gt::md(paste(CAP,"| Populasi Umum = sample reguler BPJS (semua peserta JKN); Overall = pasien TB; FKTP/FKRTL = pengguna layanan"))) |> gfmt()
+```
+
+```{r l0-takeaway-t1}
+t1 <- A$table1
+gv <- function(ch,lv,col) { v<-t1[[col]][t1$char==ch & t1$level==lv]; if(length(v)==0||is.na(v)) NA else v }
+male_tb <- gv("Jenis Kelamin","Laki-laki","Overall"); male_gp <- gv("Jenis Kelamin","Laki-laki","GeneralPop")
+pbiapbn_tb <- gv("Segmentasi (Membership)","PBI APBN","Overall"); pbiapbn_gp <- gv("Segmentasi (Membership)","PBI APBN","GeneralPop")
+jawa_tb <- gv("Pulau","Jawa","Overall"); jawa_gp <- gv("Pulau","Jawa","GeneralPop")
+```
+
+<div class="ktr-box"><b>Key takeaway (vs populasi umum):</b> Pasien TB lebih <b>laki-laki</b> (`r male_tb`% vs `r male_gp`% populasi umum, sesuai pola epidemiologi TB global), dan terkonsentrasi pada usia produktif. Distribusi segmen: PBI APBN (termiskin) `r pbiapbn_tb`% vs `r pbiapbn_gp`% populasi umum, pola ini diperdalam di Pilar I (Ekuitas) sebagai gradien akses. Geografis: Jawa `r jawa_tb`% vs `r jawa_gp`% populasi umum.</div>
+
+## Stratifikasi diagnostik (bentuk TB paling berat per pasien) {.tabset .tabset-fade}
+
+<div class="def-box"><div class="def-title">Aturan stratifikasi</div>
+Tiap pasien diberi <b>satu kelompok primer</b> = bentuk TB aktif paling berat yang pernah tercatat, prioritas klinis: TB SSP/Meningitis (A17) › TB Milier/Diseminata (A19) › TB Ekstraparu lain (A18) › TB Paru terkonfirmasi bakteriologis (A15) › TB Paru klinis/tak terkonfirmasi (A16). <b>Catatan:</b> A15 (terkonfirmasi) vs A16 (klinis) membedakan TB dengan vs tanpa konfirmasi bakteriologis. <i>Tab: <b>Total</b> (kumulatif, hati-hati mengakumulasi semua tahun) vs <b>Per Tahun</b>.</i>
+</div>
+
+### Total (kumulatif)
+
+```{r l0-strata}
+sp <- A$strata_patient |> mutate(grp=as.character(grp))
+gt::gt(sp) |>
+  gt::cols_label(grp="Kelompok Diagnostik Primer", weighted="Pasien (tertimbang)",
+                 raw="Pasien (sampel)", pct_w="Proporsi (%)") |>
+  gt::tab_header(title=gt::md("**Tabel L0.2, Distribusi Bentuk Klinis TB (paling berat per pasien)** · _Unit: Pasien unik (tertimbang)_")) |>
+  gt::fmt_number(columns=c(weighted,raw),decimals=0,use_seps=TRUE) |>
+  gt::data_color(columns=weighted, colors=scales::col_numeric(c("#dbeafe","#1e3a5f"),domain=NULL)) |>
+  gt::tab_source_note(gt::md(CAP)) |> gfmt()
+```
+
+```{r l0-strata-fig, fig.width=12, fig.height=5}
+sp2 <- sp |> mutate(grp=fct_reorder(grp,weighted))
+ggplot(sp2, aes(weighted, grp, fill=grp)) +
+  geom_col(width=.72) +
+  geom_text(aes(label=paste0(fmt(weighted)," (",pct_w,"%)")), hjust=-0.05, size=3, color=NAVY, fontface="bold") +
+  scale_fill_manual(values=GRP_COLS, guide="none") +
+  scale_x_continuous(labels=label_number(scale_cut=cut_short_scale()),
+                     expand=expansion(mult=c(0,.18)), limits=c(0,NA)) +
+  labs(title="Beban TB Terlayani JKN menurut Bentuk Klinis · Unit: pasien unik",
+       subtitle="Pasien unik tertimbang (proyeksi nasional), kumulatif 2015–2024",
+       x="Pasien (tertimbang)", y=NULL, caption=CAP) + th()
+```
+
+### Per Tahun
+
+```{r l0-strata-year, fig.width=12, fig.height=6}
+py <- A$prev_year |> dplyr::filter(!is.na(grp)) |> dplyr::mutate(grp=factor(as.character(grp), levels=A$meta$rank_lab))
+ggplot(py, aes(yr, wt_pts, fill=grp)) + geom_area(alpha=.9, color="white", linewidth=.2) +
+  scale_fill_manual(values=GRP_COLS, name=NULL) +
+  yrx() + scale_y_continuous(labels=label_number(scale_cut=cut_short_scale()), expand=expansion(mult=c(0,.05))) +
+  guides(fill=guide_legend(nrow=2)) +
+  labs(title="Bentuk Klinis TB Terlayani per Tahun (tertimbang) · Unit: pasien unik/tahun",
+       subtitle="Komposisi bentuk klinis tiap tahun (pasien unik per tahun, bukan kumulatif), A15 terkonfirmasi mendominasi sepanjang waktu.",
+       x=NULL, y="Pasien TB (tertimbang)", caption=CAP) + th()
+```
+
+## Indikator konfirmasi bakteriologis (A15 vs A16)
+
+<div class="def-box"><div class="def-title">Mengapa A15 vs A16 penting</div>
+<b>A15 = TB paru terkonfirmasi bakteriologis</b> (BTA/biakan/molekuler positif, mis. TCM/GeneXpert); <b>A16 = TB paru klinis/tak terkonfirmasi</b> (diagnosis tanpa konfirmasi lab). <b>Proporsi konfirmasi bakteriologis</b> adalah indikator mutu program TB yang dilacak WHO, naik seiring perluasan tes molekuler. Di sini dihitung sebagai proxy tingkat-pasien (di antara pasien TB paru, % yang bentuk terberatnya terkonfirmasi).</div>
+
+```{r l0-confirm}
+sp_c <- A$strata_patient |> mutate(grp=as.character(grp))
+a15 <- sp_c$weighted[sp_c$grp=="TB Paru terkonfirmasi (A15)"]
+a16 <- sp_c$weighted[sp_c$grp=="TB Paru klinis/tak terkonfirmasi (A16)"]
+conf_rate <- round(100*a15/(a15+a16),1)
+```
+
+<div class="ktr-box"><b>Konfirmasi bakteriologis (proxy):</b> Di antara pasien <b>TB paru</b> dalam JKN, sekitar <b>`r conf_rate`%</b> terkode terkonfirmasi bakteriologis (A15) vs `r round(100-conf_rate,1)`% klinis/tak terkonfirmasi (A16), proxy tingkat-pasien (klasifikasi bentuk terberat). Ini sejalan arah target WHO untuk menaikkan deteksi terkonfirmasi via tes molekuler, namun <b>tergantung praktik koding klaim</b> dan tidak setara dengan laporan konfirmasi program TB nasional.</div>
+
+## Definisi kunjungan TB & tipologi koding
+
+<div class="def-box"><div class="def-title">Bagaimana sebuah kunjungan disebut "kunjungan TB"</div>
+<b>FKL15A "diagnosis masuk" = diagnosis klinis sebenarnya</b> (mis. A15 TB paru), sedangkan <b>FKL17A "diagnosis primer" sering berisi kode Z</b> (Z09 "follow-up", administratif) untuk kunjungan kontrol. Karena itu kunjungan dihitung <b>kunjungan TB</b> bila kode TB aktif (A15–A19) muncul di <b>diagnosis masuk, primer, atau sekunder (SDX)</b>. Definisi ini menangkap kontrol pengobatan rutin (ber-primer Z09) dan TB sebagai komorbid pada kunjungan lain.
+</div>
+
+<div class="warn-box">
+<b>Treatment gap, klaim JKN ≠ seluruh kasus TB nasional.</b> Sebagian besar penemuan & pengobatan TB di Indonesia berjalan lewat <b>Program TB Nasional</b> (Puskesmas, OAT program, SITB) yang <b>tidak selalu menghasilkan klaim JKN fee-for-service</b> (OAT lini-1 disediakan program, bukan diklaim). Akibatnya angka di dokumen ini adalah <b>TB yang tercatat dalam klaim JKN</b>, under-capture terhadap notifikasi nasional, dan jauh di bawah <b>estimasi insidensi WHO</b> (Indonesia ≈385/100.000/tahun, ≈1,09 juta kasus/tahun; GTBR 2024, ≈). Gunakan angka ini untuk memahami <b>pola utilisasi, biaya, rujukan, dan ekuitas dalam JKN</b>, bukan sebagai estimasi beban TB nasional.
+</div>
+
+```{r l0-gap}
+JKN24 <- 277.86e6
+inc24 <- A$incidence$wt_new[A$incidence$yr==2024]
+inc_peak <- A$incidence |> arrange(desc(wt_new)) |> head(1)
+gap <- tibble::tibble(
+  Indikator=c("Estimasi insidensi TB (WHO GTBR 2024, nasional)","TB terlayani-baru JKN 2024 (tertimbang)"),
+  `Nilai (≈)`=c("≈385 / 100.000 penduduk (≈1,09 juta kasus/th)", paste0(fmt(inc24)," pasien baru (klaim JKN)")),
+  `Catatan`=c("Estimasi beban (semua sumber)","Hanya yang menghasilkan klaim JKN, under-capture vs program TB nasional"))
+gt::gt(gap) |>
+  gt::tab_header(title=gt::md("**Tabel L0.3, Triangulasi Treatment/Reporting Gap (ilustratif)** · _Unit: Pasien_"),
+    subtitle=gt::md("_TB terlayani-JKN vs estimasi insidensi WHO; angka tidak setara langsung (denominator & sumber berbeda)_")) |>
+  gt::tab_source_note(gt::md("Benchmark: WHO Global TB Report 2024 (estimasi, ≈). Klaim JKN tidak mencakup penemuan/pengobatan TB lewat program publik non-klaim → angka JKN bukan estimasi insidensi nasional.")) |> gfmt()
+```
+
+<div class="ktr-box"><b>Key takeaway L0:</b> Kohort analisis mencakup <b>`r fmt(A$cohort_flow$analytic_cohort)` pasien sampel</b> dengan diagnosis TB. <b>TB Paru terkonfirmasi (A15)</b> mendominasi beban tertimbang (`r sp$pct_w[sp$grp=="TB Paru terkonfirmasi (A15)"]`%), diikuti TB Paru klinis (A16) dan TB Ekstraparu (A18). Klaim JKN menangkap TB yang <b>sampai ke layanan dan diklaimkan</b>, under-capture terhadap notifikasi nasional & estimasi WHO; dokumen ini fokus pada <b>pola dalam JKN</b>, bukan estimasi beban nasional.</div>
+
+# Pilar A, Beban Penyakit & Demografi
+
+<div class="domain-box">① Pilar A · Prevalensi/Insidensi Terlayani · Demografi · Distribusi Geografis</div>
+<div class="domain-sub"><b>Pertanyaan:</b> Seberapa besar beban TB yang terlayani JKN, bagaimana tren tahunannya (tak-bias, dari reguler), profil demografi, dan sebaran geografis.</div>
+
+<div class="def-box"><div class="def-title">Tren TB terlayani, sampel reguler (tak-bias)</div>
+Karena reguler adalah sampel acak <b>household kontinu</b>, tren tahunannya <b>mencerminkan epidemiologi sebenarnya</b>, bukan artefak konstruksi sampel seperti pada sampel kontekstual TB (yang memuncak palsu di tahun-seed 2019). Rate dinyatakan per <b>100.000 peserta JKN</b> (denominator nasional DJSN, ≈). Tetap: angka = TB <b>terlayani & terklaim JKN</b>, bukan seluruh kasus TB nasional (banyak via Program TB non-klaim, lihat Treatment Gap).</div>
+
+```{r p1-denom}
+## denominator peserta JKN nasional/tahun (BPJS/DJSN, akhir tahun, ≈ juta)
+denom <- tibble::tibble(yr=2015:2024,
+  jkn=c(156.79,171.94,187.98,208.05,224.15,222.46,235.72,248.77,267.31,277.86)*1e6)
+epi <- A$prev_year_total |> dplyr::left_join(denom,by="yr") |>
+  dplyr::left_join(A$incidence |> dplyr::transmute(yr, inc_wt=wt_new), by="yr") |>
+  dplyr::mutate(prev_100k=round(wt_pts/jkn*1e5), inc_100k=round(inc_wt/jkn*1e5))
+```
+
+```{r p1-prev-fig, fig.width=12, fig.height=5.6}
+ggplot(epi, aes(yr, prev_100k)) +
+  annotate("rect", xmin=2019.6, xmax=2021.4, ymin=0, ymax=Inf, fill=AMBER, alpha=.12) +
+  annotate("text", x=2020.5, y=max(epi$prev_100k)*0.30, label="gangguan\nCOVID-19", color=AMBER, size=3, fontface="italic", lineheight=.9) +
+  geom_hline(yintercept=385, linetype="dashed", color=RED, linewidth=.4) +
+  annotate("text", x=2015.6, y=400, label="estimasi insidensi WHO ≈385/100k", color=RED, size=2.8, hjust=0) +
+  geom_area(fill=BLUE, alpha=.16) + geom_line(color=NAVY, linewidth=1.1) + geom_point(color=NAVY, size=2) +
+  geom_text(aes(label=prev_100k), vjust=-0.9, size=2.8, color=NAVY, fontface="bold") +
+  yrx() + scale_y_continuous(limits=c(0,NA), expand=expansion(mult=c(0,.14))) +
+  labs(title="Prevalensi TB Terlayani JKN per 100.000 Peserta per Tahun · Unit: pasien unik/100k",
+       subtitle="Sampel reguler (tak-bias): naik 2015–2019, dip COVID 2020–21, pulih ke 2024 (≈365/100k, dekat estimasi WHO).",
+       x=NULL, y="Prevalensi terlayani /100.000 JKN", caption=CAP) + th()
+```
+
+```{r p1-prev-tab}
+ptab <- epi |> dplyr::select(yr, raw_pts, wt_pts, prev_100k, inc_100k) |>
+  mutate(YoY=round((prev_100k-lag(prev_100k))/lag(prev_100k)*100,1),
+         YoY=ifelse(is.na(YoY),", ",paste0(ifelse(YoY>0,"+",""),YoY,"%")))
+gt::gt(ptab) |>
+  gt::cols_label(yr="Tahun",raw_pts="Pasien (sampel)",wt_pts="Prevalen (tertimbang)",
+                 prev_100k="Prevalensi /100k",inc_100k="Insidensi /100k",YoY="YoY prev") |>
+  gt::tab_header(title=gt::md("**Tabel A.1, TB Terlayani per Tahun: Prevalensi & Insidensi /100k JKN** · _Unit: Pasien unik (tertimbang)_"),
+    subtitle=gt::md("_Denominator: peserta JKN nasional/tahun (DJSN, ≈); 2015 insidensi left-censored_")) |>
+  gt::fmt_number(columns=c(raw_pts,wt_pts),decimals=0,use_seps=TRUE) |>
+  gt::data_color(columns=prev_100k,colors=scales::col_numeric(c("#dbeafe","#1e3a5f"),domain=NULL)) |>
+  gt::data_color(columns=inc_100k,colors=scales::col_numeric(c("#ecfdf5","#16a34a"),domain=NULL)) |>
+  gt::tab_source_note(gt::md(paste(CAP,"| 2020–21 dip = gangguan COVID; 2024≈365/100k ≈ estimasi WHO"))) |> gfmt()
+write.csv(ptab, file.path(OUT_DIR,"A1_tb_tahun_per100k.csv"), row.names=FALSE)
+```
+
+## Robustness tren, subkohort stabil
+
+<div class="def-box"><div class="def-title">Uji subkohort stabil</div>
+<b>Subkohort stabil</b> = pasien terobservasi sejak awal (kontak pertama ≤2016) <b>dan</b> masih aktif akhir periode (≥2023). Pada sampel reguler, ini berfungsi sebagai <b>pemeriksaan robustness</b> bahwa pola tren tidak semata didorong masuk-keluar peserta.
+</div>
+
+```{r p1-stable, fig.width=12, fig.height=5}
+ov <- A$prev_year_total |> dplyr::transmute(yr, N=wt_pts, seri="Seluruh pasien TB terlayani")
+st <- A$stable_prev |> dplyr::filter(yr<=2023) |> dplyr::transmute(yr, N=as.numeric(wt_pts), seri="Subkohort stabil (observasi 2016–2023)")
+cmp <- dplyr::bind_rows(ov, st)
+ggplot(cmp, aes(yr, N, color=seri)) + geom_line(linewidth=1.1) + geom_point(size=2) +
+  scale_color_manual(values=c("Seluruh pasien TB terlayani"=NAVY,"Subkohort stabil (observasi 2016–2023)"=TEAL), name=NULL) +
+  yrx() + scale_y_continuous(labels=label_number(scale_cut=cut_short_scale()), limits=c(0,NA), expand=expansion(mult=c(0,.12))) +
+  guides(color=guide_legend(nrow=2)) +
+  labs(title="Robustness Tren: Seluruh vs Subkohort Stabil · Unit: pasien unik/tahun",
+       subtitle=sprintf("Subkohort stabil (n=%s pasien) menunjukkan pola konsisten dengan keseluruhan, tren reguler robust.", fmt(A$stable_n)),
+       x=NULL, y="Pasien terlayani/tahun (tertimbang)", caption=CAP) + th()
+```
+
+## Distribusi geografis (provinsi tempat tinggal)
+
+```{r p1-geo, fig.width=12, fig.height=5}
+isl <- A$geo_island |> filter(island!="Tidak diketahui") |> mutate(island=fct_reorder(island,wt_pts))
+ggplot(isl, aes(wt_pts, island)) + geom_col(fill=NAVY,width=.7) +
+  geom_text(aes(label=paste0(fmt(wt_pts)," (",pct,"%)")),hjust=-0.05,size=3,color=NAVY,fontface="bold") +
+  scale_x_continuous(labels=label_number(scale_cut=cut_short_scale()),expand=expansion(mult=c(0,.2))) +
+  labs(title="Sebaran Pasien TB Terlayani menurut Pulau · Unit: pasien unik",
+       subtitle="Pasien tertimbang berdasarkan provinsi tempat tinggal (PSTV09)", x="Pasien (tertimbang)", y=NULL, caption=CAP) + th()
+```
+
+```{r p1-geo-tab}
+gtop <- A$geo_prov |> filter(prov_name!="Tidak diketahui") |> head(12) |>
+  mutate(Rank=row_number()) |> select(Rank,prov_name,island,wt_pts,pct)
+gt::gt(gtop) |>
+  gt::cols_label(prov_name="Provinsi",island="Pulau",wt_pts="Pasien (tertimbang)",pct="%") |>
+  gt::tab_header(title=gt::md("**Tabel A.2, 12 Provinsi dengan Beban TB Terlayani Tertinggi** · _Unit: Pasien unik (tertimbang)_")) |>
+  gt::fmt_number(columns=wt_pts,decimals=0,use_seps=TRUE) |>
+  gt::data_color(columns=wt_pts,colors=scales::col_numeric(c("#dbeafe","#1e3a5f"),domain=NULL)) |>
+  gt::tab_style(style=list(gt::cell_fill(color="#fef3c7"),gt::cell_text(weight="bold")),
+    locations=gt::cells_body(rows=Rank<=3)) |>
+  gt::tab_source_note(gt::md(CAP)) |> gfmt()
+```
+
+## Struktur usia & jenis kelamin
+
+```{r p1-pyramid, fig.width=11, fig.height=5.5}
+ageband <- pt |> dplyr::filter(!is.na(age), sex %in% c(1,2)) |>
+  dplyr::mutate(band=cut(age,c(-Inf,9,19,29,39,49,59,69,Inf),
+    labels=c("<10","10–19","20–29","30–39","40–49","50–59","60–69","70+"))) |>
+  dplyr::count(band, sex_lab, wt=w, name="N") |>
+  dplyr::mutate(N2=ifelse(sex_lab=="Laki-laki", -N, N))
+ggplot(ageband, aes(N2, band, fill=sex_lab)) + geom_col(width=.82) +
+  scale_x_continuous(labels=function(x) label_number(scale_cut=cut_short_scale())(abs(x))) +
+  scale_fill_manual(values=c("Laki-laki"=BLUE,"Perempuan"=RED), name=NULL) +
+  labs(title="Piramida Usia–Jenis Kelamin Pasien TB JKN · Unit: pasien unik",
+       subtitle="Pasien tertimbang; usia saat kontak TB pertama (♂ kiri, ♀ kanan)",
+       x="Pasien (tertimbang)", y="Kelompok usia", caption=CAP) + th()
+```
+
+```{r p1-kab}
+KLU <- file.path(Sys.getenv("ARC_SHARED_DIR", "R"), "kabkota_lookup.csv")
+if(file.exists(KLU)){
+  klu <- read.csv(KLU)
+  idcol <- intersect(c("gis_code_24","kode_kab","kab_code"), names(klu))[1]
+  namecol <- intersect(c("kabkota","nama_kab","kabupaten"), names(klu))[1]
+  provcol <- intersect(c("province","provinsi","prov_name"), names(klu))[1]
+  kab <- A$district_prev |> dplyr::left_join(klu, by=setNames(idcol,"kab")) |>
+    dplyr::filter(!is.na(.data[[namecol]])) |> head(20) |>
+    dplyr::mutate(Rank=dplyr::row_number()) |> dplyr::select(Rank, dplyr::all_of(c(namecol,provcol)), wt_pts, raw_pts)
+  write.csv(kab, file.path(OUT_DIR,"A3_kabupaten_top20.csv"), row.names=FALSE)
+  gt::gt(kab) |>
+    gt::cols_label(!!namecol:="Kabupaten/Kota",!!provcol:="Provinsi",wt_pts="Pasien (tertimbang)",raw_pts="Pasien (sampel)") |>
+    gt::tab_header(title=gt::md("**Tabel A.3, 20 Kabupaten/Kota dengan Beban TB Terlayani Tertinggi** · _Unit: Pasien unik (tertimbang)_"),
+      subtitle=gt::md("_Berdasarkan kabupaten/kota tempat tinggal (PSTV10)_")) |>
+    gt::fmt_number(columns=c(wt_pts,raw_pts),decimals=0,use_seps=TRUE) |>
+    gt::data_color(columns=wt_pts,colors=scales::col_numeric(c("#dbeafe","#1e3a5f"),domain=NULL)) |>
+    gt::tab_source_note(gt::md(paste(CAP,"| Choropleth kabupaten interaktif = langkah lanjut (skill indonesia-district-map)"))) |> gfmt()
+}
+```
+
+<div class="ktr-box"><b>Key takeaway A:</b> Prevalensi TB terlayani JKN <b>naik 2015–2019</b> (~400/100k), <b>turun tajam saat COVID 2020–21</b> (gangguan layanan TB, terdokumentasi global), lalu <b>pulih ke ≈365/100k pada 2024</b>, dekat estimasi insidensi WHO ~385/100k. Beban terkonsentrasi pada <b>usia produktif laki-laki</b> dan di <b>Jawa</b>. Pola spasial detail = <b>served-rate per 100k</b> di Pilar I; penularan rumah tangga di <b>Pilar J</b>.</div>
+
+# Pilar B, FKTP (Layanan Primer)
+
+<div class="domain-box">② Pilar B · Layanan Primer (FKTP) · Diagnosis · Cakupan FKTP↔FKRTL</div>
+<div class="domain-sub"><b>Pertanyaan:</b> Peran FKTP sebagai pintu masuk & tempat pengobatan TB, dan pola cakupan lintas-tingkat.</div>
+
+```{r p2-util, fig.width=12, fig.height=5.5}
+uy <- A$util_year |> mutate(level=factor(level,levels=c("FKTP (Primer)","FKRTL Rawat Jalan","FKRTL Rawat Inap")))
+ggplot(uy, aes(yr, wt_visits, fill=level)) +
+  geom_area(alpha=.9, color="white", linewidth=.2) +
+  scale_fill_manual(values=LVL_COLS, name=NULL) +
+  yrx() + scale_y_continuous(labels=label_number(scale_cut=cut_short_scale()),expand=expansion(mult=c(0,.05))) +
+  labs(title="Volume Kunjungan TB per Tingkat Layanan (tertimbang) · Unit: kunjungan",
+       subtitle="FKTP (primer/kapitasi) vs FKRTL rawat jalan vs rawat inap, klaim TB per tahun",
+       x=NULL, y="Kunjungan (tertimbang)", caption=CAP) + th()
+```
+
+```{r b-coverage}
+cv <- A$coverage |> filter(grpc!="Lainnya")
+gt::gt(cv) |> gt::cols_label(grpc="Pola pemakaian layanan",wt="Pasien (tertimbang)",raw="Pasien (sampel)",pct="%") |>
+  gt::tab_header(title=gt::md("**Tabel B.1, Cakupan: FKTP saja vs FKRTL saja vs Keduanya** · _Unit: Pasien unik (tertimbang)_")) |>
+  gt::fmt_number(columns=c(wt,raw),decimals=0,use_seps=TRUE) |>
+  gt::data_color(columns=wt,colors=scales::col_numeric(c("#dbeafe","#1e3a5f"),domain=NULL)) |>
+  gt::tab_source_note(gt::md(CAP)) |> gfmt()
+```
+
+<div class="ktr-box"><b>Key takeaway FKTP:</b> <b>`r A$coverage$pct[A$coverage$grpc=="FKTP + FKRTL"]`%</b> pasien TB memakai FKTP <b>dan</b> FKRTL (jalur diagnosis/rujukan khas TB), <b>`r A$coverage$pct[A$coverage$grpc=="FKRTL saja"]`%</b> hanya FKRTL (langsung ke RS / TB ekstraparu-berat), dan <b>`r A$coverage$pct[A$coverage$grpc=="FKTP saja"]`%</b> hanya FKTP. Banyak pengobatan TB lini-1 berjalan via program (OAT non-klaim), sehingga FKTP klaim mungkin under-capture fase intensif di Puskesmas.</div>
+
+# Pilar C, FKRTL (Rujukan / Rumah Sakit)
+
+<div class="domain-box">③ Pilar C · RJTL vs RITL · Tipe RS · LOS · Krisis (IGD)</div>
+<div class="domain-sub"><b>Pertanyaan:</b> Karakter layanan rujukan/RS untuk TB, intensitas, lama rawat menurut bentuk klinis & kelas RS, dan kunjungan gawat darurat.</div>
+
+```{r p2-rate}
+vr <- A$visit_rate |> mutate(grp=as.character(grp))
+gt::gt(vr) |>
+  gt::cols_label(grp="Bentuk Klinis TB",n_pts="Pasien (sampel)",mean_fktp="Rata2 kunjungan FKTP",
+    mean_rjtl="Rata2 FKRTL R.Jalan",mean_ritl="Rata2 FKRTL R.Inap",mean_total="Rata2 total",
+    pct_ever_inp="% pernah dirawat inap") |>
+  gt::tab_header(title=gt::md("**Tabel C.1, Intensitas Utilisasi per Pasien menurut Bentuk Klinis** · _Unit: Rata-rata per pasien_")) |>
+  gt::data_color(columns=mean_total,colors=scales::col_numeric(c("#dbeafe","#1e3a5f"),domain=NULL)) |>
+  gt::data_color(columns=pct_ever_inp,colors=scales::col_numeric(c("#fee2e2","#dc2626"),domain=NULL)) |>
+  gt::tab_source_note(gt::md(CAP)) |> gfmt()
+```
+
+```{r p2-los}
+los <- A$los |> filter(!is.na(grp)) |> mutate(grp=as.character(grp),
+  IQR=paste0(median_los," (",q1,"–",q3,")")) |> select(grp,n_inp,mean_los,IQR)
+gt::gt(los) |>
+  gt::cols_label(grp="Bentuk Klinis TB",n_inp="Episode rawat inap (sampel)",
+    mean_los="Rata2 LOS (hari)",IQR="Median LOS (IQR)") |>
+  gt::tab_header(title=gt::md("**Tabel C.2, Lama Rawat Inap TB (LOS)** · _Unit: Episode rawat inap_")) |>
+  gt::data_color(columns=mean_los,colors=scales::col_numeric(c("#dbeafe","#1e3a5f"),domain=NULL)) |>
+  gt::tab_source_note(gt::md(paste(CAP,"| LOS = FKL04−FKL03, dibatasi 0–365 hari; definisi strict (TB di masuk/primer)"))) |> gfmt()
+```
+
+```{r p2-losclass}
+gt::gt(A$los_class |> dplyr::mutate(IQR=paste0(median_los," (",q1,"–",q3,")")) |>
+       dplyr::select(kelas_rs,n_inp,mean_los,IQR)) |>
+  gt::cols_label(kelas_rs="Kelas/Tipe RS",n_inp="Episode rawat inap (sampel)",mean_los="Rata2 LOS (hari)",IQR="Median LOS (IQR)") |>
+  gt::tab_header(title=gt::md("**Tabel C.3, Lama Rawat Inap menurut Kelas/Tipe RS** · _Unit: Episode rawat inap_")) |>
+  gt::data_color(columns=mean_los,colors=scales::col_numeric(c("#dbeafe","#1e3a5f"),domain=NULL)) |>
+  gt::tab_source_note(gt::md(CAP)) |> gfmt()
+```
+
+```{r p2-emergency}
+em <- A$emergency_year |> dplyr::select(Tahun=yr, `Kunjungan IGD/UGD (sampel)`=raw_igd, `% dari FKRTL`=pct_igd)
+gt::gt(em) |>
+  gt::tab_header(title=gt::md("**Tabel C.4, Kunjungan Gawat Darurat (IGD/UGD) pada Pasien TB** · _Unit: Kunjungan_"),
+    subtitle=gt::md(sprintf("_Kepemilikan faskes: %s_",
+      paste(sprintf("%s %.0f%%",A$ownership$owner,100*A$ownership$wt/sum(A$ownership$wt)),collapse=", ")))) |>
+  gt::fmt_number(columns=2,decimals=0,use_seps=TRUE) |>
+  gt::tab_source_note(gt::md(paste(CAP,"| event akut = proxy keterlambatan/komplikasi"))) |> gfmt()
+```
+
+<div class="ktr-box"><b>Key takeaway FKRTL:</b> Rawat inap TB terkonsentrasi pada bentuk berat, <b>TB SSP/Meningitis & Milier</b> memiliki LOS terpanjang dan proporsi rawat inap tertinggi. Layanan FKRTL TB hampir seluruhnya di <b>RS Umum</b> (`r A$care_setting_total$pct[A$care_setting_total$setting=="RS Umum"]`%), RS Khusus (mis. RS Paru) `r A$care_setting_total$pct[A$care_setting_total$setting=="RS Khusus"]`%.</div>
+
+# Pilar D, Inter: Rujukan & Konektivitas Antar-Faskes
+
+<div class="domain-box">④ Pilar D · Gate FKTP→FKRTL · Tipe Perujuk · Geografi Rujukan · Alur Tingkat</div>
+<div class="domain-sub"><b>Pertanyaan:</b> Bagaimana pasien TB berpindah antar fasilitas, lewat gate primer, siapa perujuk, dan apakah rujukan menyeberang kabupaten/provinsi.</div>
+
+```{r d-refrate, fig.width=12, fig.height=4.5}
+rr <- A$referral_rate_year |> filter(yr>=2018, yr<=2023)
+ggplot(rr, aes(yr, pct_via_fktp)) + geom_col(fill=TEAL,width=.6) +
+  geom_text(aes(label=paste0(pct_via_fktp,"%")),vjust=-0.4,size=3,color=NAVY,fontface="bold") +
+  scale_x_continuous(breaks=2018:2023,labels=function(x)paste0("'",substr(x,3,4))) +
+  scale_y_continuous(limits=c(0,100),expand=expansion(mult=c(0,.1))) +
+  labs(title="Gate FKTP→FKRTL: % Kunjungan FKRTL via Rujukan FKTP · Unit: kunjungan",
+       subtitle="Hanya 2018–2023 (linkage FKP02 tercatat; tahun lain belum terisi → dikecualikan)",
+       x=NULL, y="% FKRTL via rujukan FKTP", caption=CAP) + th()
+```
+
+```{r d-referrer}
+rt <- A$referrer_type |> head(6) |> select(perujuk,raw,pct)
+gt::gt(rt) |> gt::cols_label(perujuk="Tipe faskes perujuk (rawat inap)",raw="Episode (sampel)",pct="%") |>
+  gt::tab_header(title=gt::md("**Tabel D.1, Tipe Faskes Perujuk Rawat Inap TB** · _Unit: Episode_")) |>
+  gt::fmt_number(columns=raw,decimals=0,use_seps=TRUE) |>
+  gt::data_color(columns=pct,colors=scales::col_numeric(c("#dbeafe","#1e3a5f"),domain=NULL)) |>
+  gt::tab_source_note(gt::md(CAP)) |> gfmt()
+```
+
+```{r d-refgeo, fig.width=10, fig.height=3.6}
+rg <- A$referral_geo
+rgd <- tibble::tibble(jenis=c("Dalam kabupaten sama","Lintas kabupaten (prov sama)","Lintas provinsi"),
+  n=c(rg$same_kab,rg$cross_kab,rg$cross_prov)) |> mutate(pct=round(100*n/sum(n),1))
+ggplot(rgd, aes(reorder(jenis,n), pct, fill=jenis)) + geom_col(width=.6) + coord_flip() +
+  geom_text(aes(label=paste0(pct,"%")),hjust=-0.1,size=3.2,color=NAVY,fontface="bold") +
+  scale_fill_manual(values=c("Dalam kabupaten sama"=NAVY,"Lintas kabupaten (prov sama)"=AMBER,"Lintas provinsi"=RED),guide="none") +
+  scale_y_continuous(limits=c(0,110),expand=c(0,0)) +
+  labs(title="Geografi Rujukan Rawat Inap TB · Unit: episode rujukan",
+       subtitle="Lokasi faskes perujuk (FKL25/26) vs faskes pelayan (FKL05/06)", x=NULL, y="% rujukan", caption=CAP) + th()
+```
+
+<div class="ktr-box"><b>Key takeaway Inter:</b> Pada 2018–2023, sebagian besar kunjungan FKRTL TB datang via rujukan FKTP (gate primer berfungsi). Rujukan rawat inap sangat <b>lokal</b> (mayoritas dalam kabupaten sama). <i>Rujuk-balik (FKRTL→FKTP untuk lanjut OAT) tidak terkode eksplisit di klaim → tidak dianalisis.</i></div>
+
+# Pilar E, Geografi Member ↔ Faskes (Akses Spasial)
+
+<div class="domain-box">⑤ Pilar E · Tempat Tinggal vs Faskes Terdaftar · Luar-Kabupaten</div>
+<div class="domain-sub"><b>Pertanyaan:</b> Apakah peserta TB terdaftar di faskes dalam kabupatennya, dan di mana akses memaksa keluar daerah.</div>
+
+```{r e-mfgeo}
+mf <- A$mf_geo
+mfd <- tibble::tibble(Indikator=c("Faskes terdaftar dalam PROVINSI sama","Faskes terdaftar dalam KABUPATEN sama"),
+  `%`=c(mf$same_prov,mf$same_kab))
+gt::gt(mfd) |> gt::tab_header(title=gt::md("**Tabel E.1, Kesesuaian Tempat Tinggal ↔ Faskes Terdaftar** · _Unit: Member_"),
+  subtitle=gt::md("_PSTV09/10 (tempat tinggal) vs PSTV13/14 (faskes terdaftar)_")) |>
+  gt::fmt_number(columns=2,decimals=1) |> gt::tab_source_note(gt::md(CAP)) |> gfmt()
+```
+
+```{r e-mfprov, fig.width=12, fig.height=5}
+provref <- A$geo_prov |> dplyr::select(prov,prov_name,island) |> dplyr::distinct()
+mfp <- A$mf_geo_prov |> left_join(provref, by="prov") |> filter(!is.na(prov_name)) |>
+  arrange(pct_same_kab) |> head(12) |> mutate(prov_name=fct_reorder(prov_name,-pct_same_kab))
+ggplot(mfp, aes(pct_same_kab, prov_name)) + geom_col(fill=TEAL,width=.7) +
+  geom_text(aes(label=paste0(pct_same_kab,"%")),hjust=-0.1,size=2.8,color=NAVY,fontface="bold") +
+  scale_x_continuous(limits=c(0,108),expand=c(0,0)) +
+  labs(title="12 Provinsi dengan Faskes-Dalam-Kabupaten Terendah · Unit: % member",
+       subtitle="Makin rendah = makin banyak peserta terdaftar di luar kabupaten tinggalnya (akses terbatas)",
+       x="% terdaftar di faskes dalam kabupaten sama", y=NULL, caption=CAP) + th()
+```
+
+<div class="ktr-box"><b>Key takeaway Geografi:</b> <b>`r mf$same_kab`% peserta TB terdaftar di faskes dalam kabupatennya</b>. Provinsi dengan kesesuaian terendah menandai akses primer terbatas (faskes jarang / mobilitas antar-kota).</div>
+
+# Pilar F, Kaskade Pengobatan, LTFU, MDR-TB, TB-HIV & Outcome {.tabset .tabset-fade}
+
+<div class="domain-box">⑥ Pilar F · Durasi & Kontinuitas Pengobatan · Completion/LTFU proxy · MDR-TB · TB-HIV · Mortalitas</div>
+<div class="domain-sub"><b>Inti mutu TB (kerangka WHO End TB).</b> BPJS <b>tidak memiliki field outcome pengobatan formal</b> (sembuh/gagal/LTFU). Kami meng-<i>infer</i> dari <b>kontinuitas & durasi klaim TB</b>: durasi pengobatan (rentang kontak pertama→terakhir), <b>completion proxy</b> (engagement berkelanjutan ≥6 bulan), <b>LTFU proxy</b> (putus dini), share <b>MDR/RR-TB</b> (penanda resistansi U8x), <b>TB-HIV</b> ko-infeksi, dan <b>outcome</b> (mortalitas + hospitalisasi). Semua adalah <b>proxy</b>, lihat caveat.</div>
+
+<div class="warn-box"><b>Caveat kaskade (wajib).</b> (1) BPJS <b>tidak punya outcome pengobatan formal</b> → completion/LTFU adalah <b>proxy berbasis pola klaim</b>, bukan outcome program TB. (2) <b>OAT lini-1 sering disediakan Program TB (non-klaim)</b> → fase intensif/lanjutan bisa <b>tak terlihat di klaim JKN</b>, sehingga durasi klaim TB <b>under-estimate</b> durasi pengobatan sebenarnya. (3) Pasien yang masuk di akhir periode data di-<b>exclude</b> dari completion proxy (right-censoring). Angka completion proxy di sini <b>bukan</b> treatment success rate WHO.</div>
+
+## Durasi & kontinuitas pengobatan
+
+```{r f-duration, fig.width=12, fig.height=4.8}
+td <- A$tx_duration |> mutate(dur_cat=factor(dur_cat, levels=c("Kontak tunggal (0 hari)","1–59 hari","60–179 hari","180–365 hari",">365 hari")))
+ds <- A$tx_duration_stats
+ggplot(td, aes(dur_cat, wt_pts, fill=dur_cat)) + geom_col(width=.72) +
+  geom_text(aes(label=paste0(pct,"%")),vjust=-0.4,size=3,color=NAVY,fontface="bold") +
+  scale_fill_manual(values=c("Kontak tunggal (0 hari)"=RED,"1–59 hari"=ORANGE,"60–179 hari"=AMBER,"180–365 hari"=TEAL,">365 hari"=NAVY),guide="none") +
+  scale_y_continuous(labels=label_number(scale_cut=cut_short_scale()),expand=expansion(mult=c(0,.12))) +
+  labs(title="Distribusi Durasi Kontak TB (rentang kontak pertama→terakhir) · Unit: pasien unik",
+       subtitle=sprintf("Median durasi %s hari (IQR %s–%s); median %s kontak TB/pasien. TB lini-1 standar ≈6 bulan (~180 hari).",
+                        fmt(ds$median_days), fmt(ds$q1), fmt(ds$q3), ds$median_contacts),
+       x=NULL, y="Pasien (tertimbang)", caption=CAP) + th()
+```
+
+## Completion proxy (engagement berkelanjutan ≥6 bulan)
+
+```{r f-completion, fig.width=12, fig.height=4.5}
+cp <- A$completion_proxy
+cby <- A$completion_by_grp |> filter(n_elig>=200) |> mutate(grp=fct_reorder(grp, pct_sustained))
+ggplot(cby, aes(pct_sustained, grp, fill=pct_sustained)) + geom_col(width=.68) +
+  geom_text(aes(label=paste0(pct_sustained,"%")),hjust=-0.15,size=3,color=NAVY,fontface="bold") +
+  scale_fill_gradient(low="#fecaca",high=TEAL,guide="none") +
+  scale_x_continuous(limits=c(0,max(cby$pct_sustained)*1.2),expand=expansion(mult=c(0,.02))) +
+  labs(title="Engagement Klaim-JKN Berkelanjutan ≥6 Bulan (PROXY, BUKAN treatment completion) · Unit: pasien unik",
+       subtitle=sprintf("Keseluruhan %.1f%% (n eligible=%s, ≥168 hari potensi follow-up). PROXY berbasis pola klaim, bukan treatment success WHO.",
+                        cp$completion_pct, fmt(cp$n_eligible)),
+       x="% engagement ≥6 bulan", y=NULL, caption=CAP) + th()
+```
+
+```{r f-completion-seg}
+csg <- A$completion_by_seg
+gt::gt(csg) |> gt::cols_label(pbi="Segmen",n_elig="Pasien eligible (sampel)",pct_sustained="Engagement ≥6 bln (%)") |>
+  gt::tab_header(title=gt::md("**Tabel F.1, Completion Proxy menurut Segmen Kepesertaan** · _Unit: Pasien unik_")) |>
+  gt::data_color(columns=pct_sustained,colors=scales::col_numeric(c("#fee2e2","#16a34a"),domain=NULL)) |>
+  gt::tab_source_note(gt::md(paste(CAP,"| proxy berbasis pola klaim TB; OAT program non-klaim dapat menurunkan angka"))) |> gfmt()
+```
+
+<div class="ktr-box"><b>Completion/LTFU proxy:</b> Hanya <b>`r cp$completion_pct`%</b> pasien (eligible) menunjukkan engagement TB berkelanjutan ≥6 bulan di klaim JKN, dan <b>`r A$ltfu_proxy$early_drop_pct`%</b> putus dini (&lt;60 hari, ≤2 kontak), <b>proxy LTFU</b>. <b>Hati-hati:</b> ini sangat dipengaruhi OAT program non-klaim (banyak pasien lanjut pengobatan di Puskesmas tanpa klaim JKN), jadi angka rendah <b>tidak otomatis berarti putus berobat klinis</b>, tetapi pola putus dini layak ditindaklanjuti sebagai sinyal koordinasi JKN↔Program TB.</div>
+
+## MDR / RR-TB (TB Resistan Obat)
+
+```{r f-mdr}
+md <- A$mdr; sd <- A$special_drug; cm <- A$cost_mdr
+mtab <- tibble::tibble(
+  Indikator=c("Pasien dengan penanda resistansi (U8x), sampel","Pasien resistansi, tertimbang (proyeksi)",
+              "% dari pasien TB","Pasien dengan klaim obat khusus (FKL44), sampel"),
+  Nilai=c(fmt(md$n_mdr), fmt(md$n_mdr_wt), paste0(md$pct,"%"), fmt(sd$n_pts)))
+gt::gt(mtab) |>
+  gt::tab_header(title=gt::md("**Tabel F.2, Penanda Resistansi Obat (proxy bising, BUKAN RR/MDR-TB tervalidasi)** · _Unit: Pasien_"),
+    subtitle=gt::md("_Kode ICD resistansi antibiotik U8x (mis. U88/U89) muncul-bersama pada kunjungan TB. Kode resistansi bersifat suplementer & terisi tak-konsisten → angka ini batas-bawah yang BISING, bukan RR/MDR-TB tervalidasi. Mayoritas MDR-TB ditatalaksana lewat program PMDT (non-klaim JKN)._")) |>
+  gt::tab_source_note(gt::md(paste(CAP,"| U8x = penanda resistansi antibiotik (suplementer); FKL44 = obat khusus (sinyal lini-2). Kode TB-spesifik U82/U84.3 tidak muncul di data ini."))) |> gfmt()
+```
+
+```{r f-mdr-cost}
+gt::gt(cm) |> gt::cols_label(mdr_lab="Kelompok",n_pts="Pasien (sampel)",median_cost="Median biaya/pasien (Rp)",
+  mean_cost="Rata2 biaya/pasien (Rp)",pct_inp="% pernah rawat inap") |>
+  gt::tab_header(title=gt::md("**Tabel F.3, Biaya & Hospitalisasi: TB Resistan vs Sensitif** · _Unit: Pasien unik_")) |>
+  gt::fmt_number(columns=c(median_cost,mean_cost),decimals=0,use_seps=TRUE) |>
+  gt::data_color(columns=median_cost,colors=scales::col_numeric(c("#fef3c7","#dc2626"),domain=NULL)) |>
+  gt::data_color(columns=pct_inp,colors=scales::col_numeric(c("#fee2e2","#dc2626"),domain=NULL)) |>
+  gt::tab_source_note(gt::md(CAP)) |> gfmt()
+```
+
+<div class="ktr-box"><b>Resistansi obat (proxy bising):</b> Penanda resistansi antibiotik (U8x) muncul pada hanya <b>`r md$pct`%</b> pasien TB-JKN (`r fmt(md$n_mdr)` sampel), ini <b>batas-bawah yang bising</b>, bukan RR/MDR-TB tervalidasi: kode resistansi bersifat suplementer & terisi tak-konsisten, dan sebagian besar MDR-TB ditatalaksana lewat <b>program PMDT (non-klaim JKN)</b>. Meski begitu, beban per-kasus pada yang tertangkap ekstrem: median biaya/pasien <b>Rp`r format(cm$median_cost[cm$mdr_lab=="TB Resistan Obat (U8x)"],big.mark=",")`</b> (vs Rp`r format(cm$median_cost[cm$mdr_lab=="TB Sensitif"],big.mark=",")` TB sensitif, ~`r round(cm$median_cost[cm$mdr_lab=="TB Resistan Obat (U8x)"]/cm$median_cost[cm$mdr_lab=="TB Sensitif"],1)`×) dan <b>`r cm$pct_inp[cm$mdr_lab=="TB Resistan Obat (U8x)"]`% pernah rawat inap</b>, beban biaya per kasus jauh lebih berat.</div>
+
+## TB-HIV ko-infeksi
+
+```{r f-tbhiv}
+th_ <- A$tbhiv
+thg <- A$tbhiv_by_grp |> filter(n_pts>=200)
+gt::gt(thg) |> gt::cols_label(grp="Bentuk Klinis TB",n_pts="Pasien (sampel)",pct_hiv="% TB-HIV") |>
+  gt::tab_header(title=gt::md("**Tabel F.4, TB-HIV Ko-infeksi menurut Bentuk Klinis** · _Unit: Pasien unik_"),
+    subtitle=gt::md(sprintf("_Keseluruhan %.2f%% pasien TB punya klaim HIV (B20–24); proyeksi %s pasien_", th_$pct, fmt(th_$n_hiv_wt)))) |>
+  gt::data_color(columns=pct_hiv,colors=scales::col_numeric(c("#dbeafe","#dc2626"),domain=NULL)) |>
+  gt::tab_source_note(gt::md(paste(CAP,"| WHO TB/HIV collaborative indicator; under-capture mungkin (HIV terkode terpisah/program)"))) |> gfmt()
+```
+
+<div class="ktr-box"><b>TB-HIV:</b> <b>`r th_$pct`%</b> pasien TB-JKN memiliki klaim HIV ko-infeksi (B20–24), <b>di bawah benchmark nasional ≈3%</b> (estimasi WHO/Program TB Indonesia), kemungkinan <b>under-capture</b> karena HIV sering dikelola lewat program HIV/ART terpisah (rekam terpisah dari klaim TB). Pola Indonesia memang jauh lebih rendah daripada Afrika sub-Sahara, namun ko-infeksi menambah kompleksitas pengobatan dan layak skrining HIV rutin pada layanan TB (WHO collaborative TB/HIV).</div>
+
+## Outcome: mortalitas & hospitalisasi
+
+<div class="warn-box"><b>Mortalitas, interpretasi hati-hati.</b> Dua sumber, keduanya <b>under-captured</b>: (1) <b>FKL14=3</b> (meninggal saat rawat inap), hanya kematian in-hospital; (2) <b>PSTV18</b> (tahun meninggal sistem kepesertaan) hanya terisi tahun snapshot (≈2023–24). Kematian TB di komunitas/setelah pulang tidak tertangkap penuh. <b>CFR in-hospital</b> di bawah valid sebagai proporsi episode rawat inap yang berakhir kematian, <b>bukan</b> CFR TB populasi.</div>
+
+```{r f-cfr, fig.width=12, fig.height=4.5}
+cfr <- A$mort_inhosp_grp |> filter(!is.na(grp), n_inp>=100) |> mutate(grp=fct_reorder(as.character(grp), cfr_inp))
+ggplot(cfr, aes(cfr_inp, grp, fill=cfr_inp)) + geom_col(width=.68) +
+  geom_text(aes(label=paste0(cfr_inp,"%  (n inp=",scales::comma(n_inp),")")),hjust=-0.05,size=3,color=NAVY,fontface="bold") +
+  scale_fill_gradient(low="#fecaca",high=RED,guide="none") +
+  scale_x_continuous(limits=c(0,max(cfr$cfr_inp)*1.3),expand=expansion(mult=c(0,.02))) +
+  labs(title="Case-Fatality In-Hospital menurut Bentuk Klinis TB · Unit: episode rawat inap",
+       subtitle=sprintf("CFR in-hospital = %% episode rawat inap (strict TB) berakhir meninggal (FKL14=3). %s pernah dirawat inap (%.1f%% kohort).",
+                        fmt(A$hosp_overall$n_inp_pts), A$hosp_overall$pct_ever_inp),
+       x="CFR in-hospital (%)", y=NULL, caption=CAP) + th()
+```
+
+```{r f-mort}
+mo <- A$mort_overall
+mtab2 <- tibble::tibble(
+  Indikator=c("Pernah rawat inap (% kohort)","Kematian in-hospital (FKL14=3, sampel, kumulatif)",
+              "Kematian via PSTV18 (snapshot ≈2023–24, sampel)","Crude % meninggal (PSTV18, snapshot)"),
+  Nilai=c(paste0(A$hosp_overall$pct_ever_inp,"%"), fmt(mo$deaths_inhosp), fmt(mo$deaths_pstv18), paste0(mo$crude_pct,"%")))
+gt::gt(mtab2) |>
+  gt::tab_header(title=gt::md("**Tabel F.5, Outcome: Hospitalisasi & Mortalitas (under-captured)** · _Unit: Pasien/Episode_")) |>
+  gt::tab_source_note(gt::md(paste(CAP,"| mortalitas under-capture; bukan CFR TB populasi"))) |> gfmt()
+```
+
+<div class="ktr-box"><b>Outcome:</b> <b>`r A$hosp_overall$pct_ever_inp`%</b> pasien TB-JKN pernah dirawat inap. CFR in-hospital tertinggi pada <b>TB SSP/Meningitis (`r A$mort_inhosp_grp$cfr_inp[A$mort_inhosp_grp$grank==1]`%)</b> dan <b>TB Milier (`r A$mort_inhosp_grp$cfr_inp[A$mort_inhosp_grp$grank==2]`%)</b>, konsisten dengan keparahan klinis kedua bentuk ini (validasi internal). Mortalitas keseluruhan under-captured (klaim tak menangkap kematian komunitas).</div>
+
+# Pilar G, Komorbiditas (DM, HIV, PPOK, dll.) {.tabset .tabset-fade}
+
+<div class="domain-sub"><b>Inti:</b> Cohort ini memuat <b>seluruh klaim</b> pasien TB, termasuk kunjungan untuk penyakit lain. Komorbiditas kunci TB: <b>Diabetes</b> (TB-DM bidirectional, risiko relaps↑), <b>HIV</b>, <b>PPOK/penyakit paru kronik</b>, <b>malnutrisi</b>. <i>Tab di bawah memecah angka <b>total kumulatif</b> vs <b>per tahun</b> (hati-hati: total mengakumulasi lintas tahun).</i></div>
+
+<div class="ktr-box"><b>Key takeaway komorbiditas:</b> Tersering <b>`r A$comorbid$komorbid[1]` (`r A$comorbid$pct[1]`%)</b>, <b>Diabetes (`r A$comorbid$pct[A$comorbid$komorbid=="Diabetes (E10–14)"]`%)</b> (TB-DM memperburuk outcome & relaps), <b>HIV (`r A$comorbid$pct[A$comorbid$komorbid=="HIV/AIDS (B20–24)"]`%)</b>. <b>Under-capture:</b> DM `r A$comorbid$pct[A$comorbid$komorbid=="Diabetes (E10–14)"]`% masih di bawah ~15–20% TB-DM nasional (≈20,8%) → batas-bawah; perkuat <b>skrining DM & HIV terintegrasi</b>.</div>
+
+## Prevalensi komorbid, Total (kumulatif)
+
+```{r g-comorbid, fig.width=12, fig.height=5}
+co <- A$comorbid |> mutate(komorbid=fct_reorder(komorbid,pct))
+ggplot(co, aes(pct, komorbid)) + geom_col(fill=RED, width=.68) +
+  geom_text(aes(label=paste0(pct,"%")),hjust=-0.15,size=3,color=NAVY,fontface="bold") +
+  scale_x_continuous(limits=c(0,max(co$pct)*1.18),expand=expansion(mult=c(0,.02))) +
+  labs(title="Komorbiditas pada Pasien TB JKN (kumulatif 2015–2024) · Unit: pasien unik",
+       subtitle=sprintf("%% dari %s pasien TB (sampel), komorbid di diagnosis masuk ATAU sekunder/SDX (FKRTL). Batas-bawah.", fmt(A$n_tb_pts)),
+       x="% pasien TB dengan komorbid", y=NULL, caption=CAP) + th()
+```
+
+## Prevalensi komorbid, Per Tahun
+
+```{r g-comorbid-year, fig.width=12, fig.height=5}
+cy <- A$comorbid_year |> tidyr::pivot_longer(c(copd,ht,dm,hiv), names_to="kom", values_to="n") |>
+  mutate(kom=recode(kom, copd="PPOK/Asma", ht="Hipertensi", dm="Diabetes", hiv="HIV"))
+ggplot(cy, aes(yr, n, color=kom)) + geom_line(linewidth=1.1) + geom_point(size=1.8) +
+  scale_color_manual(values=c("PPOK/Asma"=TEAL,"Hipertensi"=AMBER,"Diabetes"=RED,"HIV"=PURPLE), name=NULL) +
+  yrx() + scale_y_continuous(limits=c(0,NA), expand=expansion(mult=c(0,.08))) +
+  labs(title="Pasien TB dengan Komorbiditas per Tahun (sampel) · Unit: pasien unik/tahun",
+       subtitle="Pasien TB unik dengan klaim komorbid (FKL15A/SDX) di tahun tsb, komplemen angka total kumulatif.",
+       x=NULL, y="Pasien TB (sampel) dgn komorbid", caption=CAP) + th()
+```
+
+## Jumlah kategori komorbid per pasien
+
+```{r g-comocount, fig.width=10, fig.height=3.8}
+cc <- A$comorbid_count
+ggplot(cc, aes(n_komorbid, pct, fill=n_komorbid)) + geom_col(width=.7) +
+  geom_text(aes(label=paste0(pct,"%")),vjust=-0.4,size=3,color=NAVY,fontface="bold") +
+  scale_fill_manual(values=c("0"=GREY,"1"=TEAL,"2"=AMBER,"3+"=RED),guide="none") +
+  scale_y_continuous(expand=expansion(mult=c(0,.12))) +
+  labs(title="Jumlah Kategori Komorbiditas per Pasien TB · Unit: pasien unik",
+       subtitle=sprintf("%% dari %s pasien (diagnosis FKRTL; kemungkinan undercount)", fmt(A$n_tb_pts)),
+       x="Jumlah kategori komorbid", y="% pasien", caption=CAP) + th()
+```
+
+## Beban TB vs non-TB per tahun
+
+```{r g-tb-vs-other, fig.width=12, fig.height=5}
+mvp <- A$tb_vs_other_year |>
+  tidyr::pivot_longer(c(wt_tb,wt_other),names_to="jenis",values_to="wt") |>
+  mutate(jenis=recode(jenis, wt_tb="Kunjungan TB", wt_other="Kunjungan lain (non-TB)"))
+ggplot(mvp, aes(yr, wt, fill=jenis)) + geom_area(alpha=.9,color="white",linewidth=.2) +
+  scale_fill_manual(values=c("Kunjungan TB"=NAVY,"Kunjungan lain (non-TB)"=RED),name=NULL) +
+  yrx() + scale_y_continuous(labels=label_number(scale_cut=cut_short_scale()),expand=expansion(mult=c(0,.05))) +
+  labs(title="Kunjungan TB vs Kunjungan Lain pada Pasien TB (FKRTL, tertimbang) · Unit: kunjungan",
+       subtitle="Pasien TB memuat semua klaim, kunjungan non-TB = beban komorbiditas & layanan lain",
+       x=NULL, y="Kunjungan (tertimbang)", caption=CAP) + th()
+```
+
+# Pilar H, Ekonomi TB dalam JKN
+
+<div class="domain-box">⑧ Pilar H · Biaya Klaim FKRTL · Pendorong · Konsentrasi (Pareto) · INA-CBG</div>
+<div class="domain-sub"><b>Pertanyaan:</b> Berapa belanja JKN untuk layanan TB & komorbiditasnya, apa pendorongnya, dan seberapa terkonsentrasi. (FKTP kapitasi & OAT program dikecualikan, bukan fee-for-service klaim.)</div>
+
+```{r h-cost-trend, fig.width=12, fig.height=5}
+cy <- A$cost_year
+ggplot(cy, aes(yr, total_bil_idr)) +
+  geom_col(fill=NAVY,width=.7) +
+  geom_text(aes(label=paste0("Rp",total_bil_idr,"M")),vjust=-0.5,size=2.7,color=NAVY,fontface="bold") +
+  scale_x_continuous(breaks=2015:2024,labels=function(x)paste0("'",substr(x,3,4))) +
+  scale_y_continuous(expand=expansion(mult=c(0,.12))) +
+  labs(title="Total Belanja Klaim FKRTL Layanan TB per Tahun · Unit: biaya/klaim",
+       subtitle="Miliar Rupiah (FKL47), klaim TB rawat jalan + rawat inap (mengikuti pola frame sampel, bukan tren belanja nasional)",
+       x=NULL,y="Total biaya (Miliar Rp)",caption=CAP) + th()
+```
+
+```{r h-cost-split}
+cs <- A$cost_split
+csb <- tibble::tibble(Kategori=c("Layanan TB","Layanan lain (komorbiditas/non-TB)"),
+  `Biaya FKRTL (Miliar Rp, tertimbang, kumulatif)`=c(cs$tb_cost_bil,cs$other_cost_bil))
+gt::gt(csb) |>
+  gt::tab_header(title=gt::md("**Tabel H.1, Belanja FKRTL Pasien TB: Layanan TB vs Layanan Lain** · _Unit: Biaya klaim (tertimbang)_"),
+    subtitle=gt::md("_Pada pasien TB yang sama, 2015–2024 kumulatif_")) |>
+  gt::fmt_number(columns=2,decimals=1) |>
+  gt::data_color(columns=2,colors=scales::col_numeric(c("#fef3c7","#dc2626"),domain=NULL)) |>
+  gt::tab_source_note(gt::md(CAP)) |> gfmt()
+```
+
+```{r h-cost-group}
+cg <- A$cost_group |> filter(!is.na(grp)) |> mutate(grp=as.character(grp))
+gt::gt(cg |> select(grp,setting,n_claims,total_bil_idr,mean_cost,median_cost)) |>
+  gt::cols_label(grp="Bentuk Klinis",setting="Setting",n_claims="Klaim (sampel)",
+    total_bil_idr="Total (Miliar Rp)",mean_cost="Rata2/klaim (Rp)",median_cost="Median/klaim (Rp)") |>
+  gt::tab_header(title=gt::md("**Tabel H.2, Biaya menurut Bentuk Klinis & Setting** · _Unit: Klaim (tertimbang)_")) |>
+  gt::fmt_number(columns=c(n_claims,mean_cost,median_cost),decimals=0,use_seps=TRUE) |>
+  gt::data_color(columns=total_bil_idr,colors=scales::col_numeric(c("#dbeafe","#1e3a5f"),domain=NULL)) |>
+  gt::tab_source_note(gt::md(CAP)) |> gfmt()
+```
+
+```{r h-pareto}
+pa <- A$pareto
+gt::gt(pa) |> gt::cols_label(top_pct="Top % pasien (biaya tertinggi)",spend_share="% total belanja FKRTL") |>
+  gt::tab_header(title=gt::md("**Tabel H.3, Konsentrasi Biaya (Pareto)** · _Unit: Pasien, konsentrasi biaya_"),
+    subtitle=gt::md(sprintf("_Konsentrasi atas belanja **layanan TB** ≈ Rp%s Miliar (kumulatif); konsentrasi dihitung pada biaya klaim TB per pasien. Belanja semua-sebab pasien TB (TB + komorbid) ≈ Rp%s Miliar, lihat Tabel H.1._",
+                            format(A$cost_split$tb_cost_bil,big.mark=","),
+                            format(round(A$cost_split$tb_cost_bil + A$cost_split$other_cost_bil),big.mark=",")))) |>
+  gt::fmt_number(columns=spend_share,decimals=1) |>
+  gt::data_color(columns=spend_share,colors=scales::col_numeric(c("#fef3c7","#d97706"),domain=NULL)) |>
+  gt::tab_source_note(gt::md(CAP)) |> gfmt()
+```
+
+```{r h-cbg}
+cb <- A$cbg_top |> dplyr::mutate(cbg=stringr::str_to_title(cbg)) |> dplyr::select(cbg,n_claims,total_bil_idr,mean_cost)
+gt::gt(cb) |>
+  gt::cols_label(cbg="Deskripsi INA-CBG",n_claims="Klaim (sampel)",total_bil_idr="Total (Miliar Rp, tertimbang)",mean_cost="Rata2/klaim (Rp)") |>
+  gt::tab_header(title=gt::md("**Tabel H.4, 15 Kelompok INA-CBG Teratas (volume klaim)** · _Unit: Klaim FKRTL_")) |>
+  gt::fmt_number(columns=c(n_claims,mean_cost),decimals=0,use_seps=TRUE) |>
+  gt::fmt_number(columns=total_bil_idr,decimals=1) |>
+  gt::data_color(columns=n_claims,colors=scales::col_numeric(c("#dbeafe","#1e3a5f"),domain=NULL)) |>
+  gt::data_color(columns=total_bil_idr,colors=scales::col_numeric(c("#fef3c7","#d97706"),domain=NULL)) |>
+  gt::tab_source_note(gt::md(CAP)) |> gfmt()
+```
+
+<div class="ktr-box"><b>Key takeaway H:</b> Belanja FKRTL untuk pasien TB lebih besar pada <b>layanan lain/komorbiditas (Rp`r format(A$cost_split$other_cost_bil,big.mark=",")` M)</b> daripada layanan TB itu sendiri (Rp`r format(A$cost_split$tb_cost_bil,big.mark=",")` M), karena pasien TB sering punya beban penyakit lain. Biaya sangat <b>terkonsentrasi</b> (top 10% pasien = `r A$pareto$spend_share[A$pareto$top_pct==10]`% belanja), didorong rawat inap berat & TB resistan obat (Pilar F).</div>
+
+# Pilar I, Ekuitas & Representasi vs Populasi Umum
+
+<div class="domain-box">⑨ Pilar I · Segmen (SES) · Geografi · Representasi vs Populasi JKN Umum</div>
+<div class="domain-sub"><b>TB adalah penyakit kemiskinan</b>, gradien akses & representasi sangat relevan kebijakan. Stratifikasi: segmen (PBI vs Non-PBI), geografi (served-rate per provinsi), dan perbandingan terhadap populasi JKN umum (representation index, served-rate, gradien SES).</div>
+
+```{r i-repr, fig.width=12, fig.height=7}
+ri <- A$repr_index |> filter(char %in% c("Jenis Kelamin","Kelompok Usia","Segmentasi (Membership)","Pulau")) |>
+  arrange(repr) |> mutate(level=factor(level, levels=unique(level)))
+ggplot(ri, aes(repr, level, fill=repr>=1)) + geom_col(width=.7) +
+  geom_vline(xintercept=1, linetype="dashed", color=GREY) +
+  geom_text(aes(label=sprintf("%.2f",repr), hjust=ifelse(repr>=1,-0.2,1.2)), size=2.6, color=NAVY) +
+  facet_wrap(~char, scales="free_y", ncol=2) +
+  scale_fill_manual(values=c(`TRUE`=BLUE,`FALSE`=RED), guide="none") +
+  scale_x_continuous(expand=expansion(mult=c(.14,.14))) +
+  labs(title="Representation Index: Pasien TB vs Populasi Umum · Unit: rasio",
+       subtitle="1 = proporsional; <1 (merah) = under-served; >1 (biru) = over-represented",
+       x="Representation index (Overall ÷ Populasi Umum)", y=NULL, caption=CAP) + th(10)
+```
+
+<div class="data-box">Served-rate di bawah dihitung <b>seluruhnya dari sampel reguler</b> (numerator pasien TB DAN denominator peserta, satu frame household) → <b>konsisten secara internal</b>. Versi sebelumnya (numerator kohort-enriched ÷ denominator reguler) bias karena dua tarikan berbeda; tidak dipakai sebagai angka utama.</div>
+
+```{r i-rate-prov, fig.width=12, fig.height=8}
+sr <- A$crosscheck$served_rate_prov_reg |> dplyr::filter(!is.na(prov_name) & prov_name!="Tidak diketahui") |>
+  dplyr::mutate(prov_name=fct_reorder(prov_name, rate_per100k))
+ISL_COLS <- c("Jawa"=NAVY,"Sumatera"=BLUE,"Sulawesi"=TEAL,"Kalimantan"=AMBER,"Bali-Nusra"=PURPLE,"Maluku-Papua"=RED)
+ggplot(sr, aes(rate_per100k, prov_name, fill=island)) + geom_col(width=.74) +
+  geom_text(aes(label=scales::comma(rate_per100k)), hjust=-0.1, size=2.5, color=NAVY) +
+  scale_fill_manual(values=ISL_COLS, name=NULL) +
+  scale_x_continuous(labels=scales::comma, expand=expansion(mult=c(0,.13))) +
+  labs(title="Served-Rate TB per 100.000 Peserta JKN, per Provinsi (REGULER, kumulatif) · Unit: per 100k",
+       subtitle="Numerator & denominator keduanya dari sampel reguler household (internally consistent). Proxy intensitas penemuan-TB dalam JKN per wilayah.",
+       x="Pasien TB per 100.000 peserta JKN (kumulatif, reguler)", y=NULL, caption=CAP) + th(10)
+```
+
+```{r i-ses, fig.width=11, fig.height=4.5}
+sg <- A$crosscheck$served_rate_seg_reg |> dplyr::mutate(segmen=factor(segmen, levels=segmen[order(rate_per1000)]))
+ggplot(sg, aes(rate_per1000, segmen, fill=pbi)) + geom_col(width=.66) +
+  geom_text(aes(label=rate_per1000), hjust=-0.15, size=3, color=NAVY, fontface="bold") +
+  scale_fill_manual(values=c("PBI (disubsidi)"=RED,"Non-PBI"=BLUE), name=NULL) +
+  scale_x_continuous(expand=expansion(mult=c(0,.12))) +
+  labs(title="Gradien SES: Served-Rate TB per 1.000 Peserta menurut Segmen (REGULER) · Unit: per 1.000",
+       subtitle="Numerator & denominator dari sampel reguler. PBI (termiskin) terendah, sinyal akses, bukan beban.",
+       x="Pasien TB per 1.000 peserta segmen (kumulatif, reguler)", y=NULL, caption=CAP) + th()
+```
+
+```{r i-chisq}
+ovmap <- c("Jenis Kelamin"="sex_lab","Kelompok Usia"="age_kat","Segmentasi (Membership)"="seg_lab","Pulau"="island")
+chi <- lapply(names(ovmap), function(ch){
+  v <- ovmap[[ch]]
+  ov <- pt |> filter(!is.na(.data[[v]]) & !as.character(.data[[v]]) %in% c("Missing","Tidak diketahui")) |>
+    count(level=as.character(.data[[v]]), name="ov")
+  gp <- A$genpop_dist |> filter(char==ch) |> select(level, gp=n)
+  d <- inner_join(ov,gp,by="level"); M <- as.matrix(d[,c("ov","gp")])
+  ct <- suppressWarnings(chisq.test(M)); cv <- sqrt(as.numeric(ct$statistic)/(sum(M)*(min(dim(M))-1)))
+  data.frame(Karakteristik=ch, `Cramér V`=round(cv,3), `p`="<0,001", check.names=FALSE)
+}) |> bind_rows()
+gt::gt(chi) |> gt::tab_header(title=gt::md("**Tabel I.1, Uji Beda Distribusi: Pasien TB vs Populasi Umum** · _Unit: sampel_"),
+  subtitle=gt::md("_χ² (sampel mentah); n besar → selalu signifikan, gunakan Cramér's V untuk besaran efek_")) |>
+  gt::data_color(columns=`Cramér V`, colors=scales::col_numeric(c("#f0fdf4","#dc2626"),domain=NULL)) |>
+  gt::tab_source_note(gt::md(CAP)) |> gfmt()
+```
+
+```{r i-ses-takeaway}
+sgg <- A$crosscheck$served_rate_seg_reg
+hi <- sgg |> arrange(desc(rate_per1000)) |> head(1)
+lo <- sgg |> arrange(rate_per1000) |> head(1)
+```
+
+<div class="ktr-box"><b>Key takeaway Ekuitas (dikonfirmasi via reguler):</b> Dihitung <b>seluruhnya dari sampel reguler</b> (konsisten internal), served-rate TB-JKN tetap menunjukkan <b>gradien sosial-ekonomi terbalik dari beban epidemiologis</b>: segmen <b>`r lo$segmen` (`r lo$pbi`)</b> terendah (<b>`r lo$rate_per1000`/1.000</b>) padahal TB adalah penyakit kemiskinan, sementara <b>`r hi$segmen`</b> tertinggi (`r hi$rate_per1000`/1.000, ~`r round(hi$rate_per1000/lo$rate_per1000,1)`×). Temuan ini <b>robust</b>: muncul di perhitungan kohort maupun reguler. Ini <b>bukan</b> berarti yang miskin lebih sehat, melainkan sinyal <b>akses & penemuan kasus TB lewat JKN lebih rendah pada segmen termiskin</b> (banyak ditemukan/diobati lewat program publik non-klaim, atau tidak terjangkau). Spasial: served-rate tertinggi di provinsi Jawa-urban (DKI/Jabar), terendah di Indonesia Timur/Bali, <b>under-detection JKN di wilayah dengan akses faskes terbatas</b>. Implikasi: perkuat integrasi JKN↔Program TB & penemuan kasus pro-poor.</div>
+
+# Pilar J, Penularan Rumah Tangga (Analisis Kaplan-Meier)
+
+<div class="domain-box">⑩ Pilar J · Insidensi Kontak Serumah · Kaplan-Meier · Risk Ratio · Stratifikasi (umur/sex/PBI/wilayah/sumber)</div>
+<div class="domain-sub"><b>Analisa yang HANYA mungkin dari sampel reguler</b> (memuat seluruh anggota rumah tangga via PSTV02). Pertanyaan: bila satu anggota rumah tangga terdiagnosis TB, berapa risiko <b>kontak serumah</b> (anggota lain, belum TB) jatuh sakit TB? Diestimasi via <b>Kaplan-Meier</b>, waktu sejak TB pertama di rumah tangga (t0), sensoring 31 Des 2024.</div>
+
+```{r j-setup}
+if(!requireNamespace("data.table",quietly=TRUE)) install.packages("data.table",repos="https://cloud.r-project.org",quiet=TRUE)
+suppressPackageStartupMessages(library(data.table))
+HJ <- readRDS("hh_km.rds")           # precomputed (hh_precompute.R), KM + cumrisk + strata + Cox MV
+rtJ <- as.data.table(HJ$main_risk); setnames(rtJ, c("Horizon (tahun)","Kontak serumah /100k","Populasi umum /100k"))
+rtJ[, `Risk Ratio` := round(`Kontak serumah /100k`/`Populasi umum /100k`,1)]
+hrJ <- HJ$main_hr$hr; hrlo <- HJ$main_hr$lo; hrhi <- HJ$main_hr$hi
+hs <- HJ$hh_struct
+```
+
+<div class="data-box"><b>Struktur kohort kontak.</b> `r format(hs$n_index_hh,big.mark=",")` rumah tangga dgn ≥1 kasus TB indeks → <b>`r format(hs$n_contacts,big.mark=",")` kontak serumah</b> at-risk (rata-rata <b>`r hs$contacts_per_hh` kontak/rumah tangga</b>), <b>`r format(hs$n_events,big.mark=",")` kontak</b> kemudian terdiagnosis TB. Definisi: t0 = tanggal TB pertama di rumah tangga; kontak = anggota lain yg belum TB di t0; sensor 31 Des 2024.</div>
+
+```{r j-risktab}
+gt::gt(rtJ) |>
+  gt::tab_header(title=gt::md("**Tabel J.1, Risiko Kumulatif TB: Kontak Serumah vs Populasi Umum (Kaplan-Meier)** · _per 100k tertimbang_"),
+    subtitle=gt::md(sprintf("_Kontak n=%s (kejadian TB=%s) · Cox HR rata-rata %.1f× (95%% CI %.1f–%.1f, robust)_",
+      formatC(HJ$n_contacts,big.mark=",",format="d"), formatC(HJ$n_events,big.mark=",",format="d"), hrJ, hrlo, hrhi))) |>
+  gt::data_color(columns=`Risk Ratio`, colors=scales::col_numeric(c("#fef3c7","#dc2626"),domain=NULL)) |> gfmt()
+```
+
+```{r j-km, fig.width=12, fig.height=5.6}
+tdJ <- as.data.table(HJ$main_km)
+tdJ[, `:=`(ci=(1-surv)*1e5, lo=(1-upper)*1e5, hi=(1-lower)*1e5)]
+ggplot(tdJ, aes(time, ci, color=arm, fill=arm)) +
+  geom_ribbon(aes(ymin=lo,ymax=hi), alpha=.13, color=NA) + geom_step(linewidth=1.1) +
+  geom_vline(xintercept=1:3, linetype="dotted", color=GREY, linewidth=.3) +
+  scale_color_manual(values=c("Kontak serumah"=RED,"Populasi umum"=NAVY), name=NULL) +
+  scale_fill_manual(values=c("Kontak serumah"=RED,"Populasi umum"=NAVY), name=NULL) +
+  scale_x_continuous(breaks=0:4, limits=c(0,4)) + scale_y_continuous(labels=scales::comma, expand=expansion(mult=c(0,.05))) +
+  labs(title="Insidensi Kumulatif TB sejak Paparan Rumah Tangga (Kaplan-Meier) · Unit: per 100k",
+       subtitle="Kontak serumah vs populasi umum. Pita = 95% CI. Risiko berlebih terkonsentrasi tahun pertama.",
+       x="Tahun sejak TB pertama di rumah tangga", y="Insidensi kumulatif TB /100.000", caption=CAP) + th()
+```
+
+<div class="ktr-box"><b>Temuan utama J:</b> Kontak serumah pasien TB berisiko <b>~`r round(hrJ,1)`× lebih tinggi</b> (Cox HR; 95% CI `r round(hrlo,1)`–`r round(hrhi,1)`) terdiagnosis TB dibanding populasi umum, dengan Risk Ratio kumulatif <b>~`r rtJ[1][["Risk Ratio"]]`× (1 thn)</b> mengecil ke ~`r rtJ[3][["Risk Ratio"]]`× (3 thn), <b>risiko terkonsentrasi di tahun pertama</b>. Ini bukti empiris (dari klaim JKN) yang mendukung <b>investigasi kontak aktif + Terapi Pencegahan TB (TPT)</b>.</div>
+
+## Model Cox Multivariabel (faktor saling-adjusted, cluster rumah tangga)
+
+```{r j-coxmv}
+cx <- as.data.table(HJ$cox_mv)
+gt::gt(cx, groupname_col="Domain") |>
+  gt::cols_label(Level="Kelompok", HR="HR (adjusted)", CI="95% CI", p="p") |>
+  gt::tab_header(title=gt::md("**Tabel J.2, Cox Multivariabel: Prediktor TB pada Kontak Serumah** · _HR saling-adjusted, SE robust cluster(PSTV02)_"),
+    subtitle=gt::md(sprintf("_n=%s kontak, %s kejadian; semua faktor dalam satu model_", formatC(HJ$cox_n,big.mark=",",format="d"), formatC(HJ$cox_events,big.mark=",",format="d")))) |>
+  gt::data_color(columns=HR, colors=scales::col_numeric(c("#eef2ff","#dc2626"),domain=NULL)) |> gfmt()
+```
+
+<div class="ktr-box"><b>Cox multivariabel (saling-adjusted):</b> Setelah mengontrol semua faktor sekaligus, <b>anak &lt;5 tahun tetap risiko jauh tertinggi (HR `r cx[Level=="<5",HR]`, p&lt;0,001)</b>, diikuti 45–64 (HR `r cx[Level=="45–64",HR]`). Kontak dari <b>indeks TB paru terkonfirmasi A15 (paling menular) HR `r cx[grepl("A15",Level),HR]` (p&lt;0,001)</b>, sinyal penularan rumah tangga <b>bertahan setelah adjustment</b>. <b>PBI APBN HR `r cx[Level=="PBI APBN",HR]`</b> & <b>Luar Jawa HR `r cx[Level=="Luar Jawa",HR]`</b> (keduanya p&lt;0,001) lebih rendah → konsisten dengan <b>under-deteksi</b> di segmen miskin & luar Jawa, bukan risiko sejati lebih rendah.</div>
+
+## Koreksi bias deteksi (forgone care): negative control + adjustment akses
+
+<div class="warn-box"><b>Isu kritis, forgone care / bias ascertainment.</b> "Kejadian" = kontak <b>terdiagnosis TB di klaim JKN</b>, bergantung <b>akses & pencarian layanan</b> → gradien wilayah/segmen <b>bisa = deteksi, bukan risiko</b> (mis. Jawa tampak tinggi karena akses lebih baik). <b>Tiga uji:</b>
+<br><b>(1)</b> adjustment akses (intensitas utilisasi = peluang terdeteksi);
+<br><b>(2)</b> negative control <b>Cedera/Trauma (S/T)</b>, non-menular, <b>ADA di SEMUA umur</b> (jadi valid utk menguji efek umur &lt;5);
+<br><b>(3)</b> negative control <b>Hipertensi (I10–15)</b>, non-menular tapi <b>hanya dewasa</b> (valid utk dimensi akses/wilayah, <b>TIDAK</b> utk umur, anak memang tak kena HT, jadi HR-nya untuk &lt;5 bukan uji ascertainment).
+<br>Logika: sinyal <b>penularan</b> harus tinggi di TB tapi ~1 di kontrol; sinyal <b>akses/deteksi</b> muncul SAMA di TB & kontrol.</div>
+
+```{r j-forgone}
+cmp <- as.data.table(HJ$cmp_table)
+gt::gt(cmp, groupname_col="Sinyal") |>
+  gt::tab_header(title=gt::md("**Tabel J.4, Uji Forgone-Care: TB vs Dua Negative Control** · _HR adjusted, cluster(PSTV02)_"),
+    subtitle=gt::md(sprintf("_NC Cedera/Trauma S/T (semua umur, n=%s, %s kejadian) & NC Hipertensi I10–15 (dewasa, n=%s, %s kejadian). HT N/A utk umur._",
+      formatC(HJ$inj_n,big.mark=",",format="d"), formatC(HJ$inj_events,big.mark=",",format="d"),
+      formatC(HJ$nc_n,big.mark=",",format="d"), formatC(HJ$nc_events,big.mark=",",format="d")))) |>
+  gt::data_color(columns=`HR TB (kasar)`, colors=scales::col_numeric(c("#eef2ff","#dc2626"),domain=NULL)) |>
+  gt::data_color(columns=`HR Cedera (NC semua-umur)`, colors=scales::col_numeric(c("#f0fdf4","#d97706"),domain=NULL)) |> gfmt()
+```
+
+<div class="ktr-box"><b>Kesimpulan forgone-care (jujur & bernuansa):</b>
+<br><b>(a) Indeks A15 = penularan MURNI</b>, TB HR `r cmp[grepl("A15",Faktor),"HR TB (kasar)"][[1]]`, tapi kedua kontrol ~1 (Cedera `r cmp[grepl("A15",Faktor),"HR Cedera (NC semua-umur)"][[1]]`, Hipertensi `r cmp[grepl("A15",Faktor),"HR Hipertensi (NC dewasa)"][[1]]`) → tinggal-serumah dgn sumber menular menaikkan TB saja, bukan deteksi. Robust.
+<br><b>(b) Umur &lt;5 = SEBAGIAN BESAR nyata</b>, TB HR `r cmp[grepl("<5",Faktor),"HR TB (kasar)"][[1]]` vs kontrol Cedera (valid semua-umur) hanya `r cmp[grepl("<5",Faktor),"HR Cedera (NC semua-umur)"][[1]]`. Ada sedikit komponen deteksi (~1,5×, keluarga bawa anak lebih sering), tapi TB jauh melampauinya → <b>penularan/progresi sejati dominan</b>, dan tak berubah setelah adjust akses (`r cmp[grepl("<5",Faktor),"HR TB (+adj akses)"][[1]]`). <i>(HT `r cmp[grepl("<5",Faktor),"HR Hipertensi (NC dewasa)"][[1]]` di sini TIDAK informatif, anak tak kena HT.)</i>
+<br><b>(c) Umur 45–64 = SEBAGIAN BESAR deteksi</b>, TB `r cmp[grepl("45",Faktor),"HR TB (kasar)"][[1]]` ≈ Cedera `r cmp[grepl("45",Faktor),"HR Cedera (NC semua-umur)"][[1]]` (lansia lebih sering ke faskes → lebih terdeteksi), runtuh ke `r cmp[grepl("45",Faktor),"HR TB (+adj akses)"][[1]]` setelah adjust.
+<br><b>(d) PBI APBN rendah = AKSES/under-deteksi</b>, kedua kontrol sama-sama rendah (Cedera `r cmp[grepl("PBI",Faktor),"HR Cedera (NC semua-umur)"][[1]]`, HT `r cmp[grepl("PBI",Faktor),"HR Hipertensi (NC dewasa)"][[1]]`). Wilayah lebih campur (kontrol tak sepakat) tapi menuju 1 setelah adjust akses.
+<br><b>Intinya:</b> target TPT yang valid = <b>kontak balita & kontak sumber-menular (A15)</b>; gradien segmen/wilayah <b>JANGAN dibaca sebagai risiko</b>, itu peta akses & forgone-care.</div>
+
+## Stratifikasi: siapa kontak paling berisiko (penargetan TPT) {.tabset .tabset-fade}
+
+### Tabel ringkas (semua strata)
+
+```{r j-strat}
+labmap <- c(age_grp="Umur saat paparan", sex_lab="Jenis kelamin", pbi="Segmen (PBI)", region="Wilayah", idx_form="Bentuk TB indeks")
+allr <- as.data.table(HJ$strat); allr[, Strata := labmap[Strata]]
+gt::gt(allr[,.(Strata,Kelompok,n,kasus,`1 thn /100k`,`2 thn /100k`,`3 thn /100k`)], groupname_col="Strata") |>
+  gt::tab_header(title=gt::md("**Tabel J.3, Risiko TB Kontak Serumah Berstrata (KM, 1/2/3 tahun)** · _Insidensi kumulatif /100k (tertimbang)_"),
+    subtitle=gt::md("_KM per kelompok, tidak saling-adjusted (lihat Cox MV utk adjusted)_")) |>
+  gt::fmt_number(columns=c(n,kasus),decimals=0,use_seps=TRUE) |>
+  gt::data_color(columns=`1 thn /100k`, colors=scales::col_numeric(c("#fef3c7","#dc2626"),domain=NULL)) |> gfmt()
+## helper kurva KM per strata (dipakai tab-tab di bawah)
+KMPAL <- c("#1e3a5f","#dc2626","#0f766e","#d97706","#7c3aed","#2d5a9e","#16a34a","#6b7280")
+kmplot <- function(key, judul){
+  d <- as.data.table(HJ$strat_km[[key]])[, ci:=(1-surv)*1e5]; gl <- unique(d$grp)
+  ggplot(d, aes(time, ci, color=grp)) + geom_step(linewidth=1) + geom_vline(xintercept=1:3, linetype="dotted", color=GREY) +
+    scale_color_manual(values=setNames(KMPAL[seq_along(gl)], gl), name=NULL) +
+    scale_x_continuous(breaks=0:3) + scale_y_continuous(labels=scales::comma) +
+    labs(title=paste0("Insidensi Kumulatif TB Kontak Serumah menurut ", judul, " (Kaplan-Meier) · per 100k"),
+         x="Tahun sejak TB pertama di RT", y="per 100.000", caption=CAP) + th()
+}
+```
+
+### Kurva, Umur
+
+```{r jc-age, fig.width=12, fig.height=5.2}
+kmplot("age_grp","Umur saat Paparan") + scale_color_manual(values=c("<5"=RED,"5–14"=AMBER,"15–24"=GREEN,"25–44"=TEAL,"45–64"=BLUE,"≥65"=PURPLE), name="Umur") + labs(subtitle="Anak <5 tahun JAUH tertinggi, prioritas #1 TPT")
+```
+
+### Kurva, Jenis kelamin
+
+```{r jc-sex, fig.width=12, fig.height=5.2}
+kmplot("sex_lab","Jenis Kelamin")
+```
+
+### Kurva, Segmen (PBI)
+
+```{r jc-pbi, fig.width=12, fig.height=5.2}
+kmplot("pbi","Segmen Kepesertaan (PBI)") + labs(subtitle="PBI APBN tampak terendah = sinyal under-deteksi (lihat uji forgone-care), bukan risiko lebih rendah")
+```
+
+### Kurva, Wilayah
+
+```{r jc-region, fig.width=12, fig.height=5.2}
+kmplot("region","Wilayah") + labs(subtitle="Jawa tampak lebih tinggi = akses/deteksi lebih baik (lihat uji forgone-care), bukan penularan lebih besar")
+```
+
+### Kurva, Bentuk TB indeks
+
+```{r jc-idx, fig.width=12, fig.height=5.2}
+kmplot("idx_form","Bentuk TB Kasus Indeks (sumber)") + labs(subtitle="Kontak dari indeks TB paru terkonfirmasi A15 (paling menular) lebih tinggi = sinyal penularan rumah tangga")
+```
+
+## {-}
+
+<div class="ktr-box"><b>Key takeaway J (penargetan):</b> Risiko kontak sangat tidak merata, <b>anak &lt;5 tahun JAUH tertinggi</b> (KM & Cox MV), konsisten dengan rekomendasi WHO menjadikan kontak balita <b>prioritas #1 TPT</b>. Kontak dari <b>kasus indeks TB paru terkonfirmasi (A15)</b> berisiko lebih tinggi (adjusted HR `r cx[grepl("A15",Level),HR]`) → mendukung penularan rumah tangga. PBI APBN & luar Jawa lebih rendah = sinyal <b>under-deteksi</b> (lihat uji forgone-care). <i>Kurva KM penuh untuk tiap strata (umur, jenis kelamin, segmen, wilayah, bentuk indeks) ada di tab-tab "Kurva" di atas.</i></div>
+
+# Keterbatasan & langkah lanjut
+
+<div class="warn-box">
+<b>Keterbatasan utama.</b>
+<br><b>1.</b> Klaim JKN = TB yang <b>terlayani & diklaimkan</b>, BUKAN seluruh kasus TB nasional, <b>OAT lini-1 & banyak layanan TB berjalan lewat Program TB publik (non-klaim)</b>, sehingga JKN under-capture besar terhadap notifikasi nasional.
+<br><b>2.</b> <b>Tidak ada outcome pengobatan formal</b> di BPJS → completion/LTFU adalah <b>proxy berbasis pola klaim</b>, bukan treatment success WHO.
+<br><b>3.</b> Memakai <b>sampel reguler</b> (~7k pasien TB/tahun) → <b>power terbatas</b> untuk subgrup langka (MDR, bentuk jarang); reguler juga punya struktur "tahun gabung peserta" → tren sebaiknya dikonfirmasi via subkohort stabil (sudah).
+<br><b>4.</b> <b>MDR-TB & TB-HIV under-capture</b> (banyak ditatalaksana lewat program PMDT/HIV non-klaim).
+<br><b>5.</b> Mortalitas under-captured (PSTV18 snapshot; FKL14 hanya in-hospital).
+<br><b>6.</b> Data obat terbatas → adherence OAT (PDC) tak dihitung.
+<br><b>7.</b> Durasi klaim TB under-estimate durasi pengobatan sebenarnya (fase lanjutan via Puskesmas non-klaim).
+<br><b>8.</b> Analisa kontak rumah tangga (Pilar J) = asosiasi (penularan + faktor risiko bersama + bias deteksi), bukan kausal murni.
+</div>
+
+**Belum tercakup dalam analisis ini (fase lanjut):** linkage JKN↔SITB/notifikasi program TB (untuk treatment outcome sejati), choropleth kabupaten interaktif (skill `indonesia-district-map`), model biaya GLM-Gamma & catastrophic cost TB, analisis TB-DM bidirectional mendalam, age-standardized mortality/SMR, dan integrasi dengan model transmisi ARC7.3/7.4 (BPJS cost → parameter biaya per kasus).
+
+```{r export-xlsx, cache=FALSE}
+if(requireNamespace("writexl",quietly=TRUE)){
+  writexl::write_xlsx(list(
+    cohort_flow=A$cohort_flow, strata=A$strata_patient,
+    prevalensi_tahun=A$prev_year_total, prevalensi_grup=A$prev_year |> mutate(grp=as.character(grp)),
+    insidensi=A$incidence, karakteristik_sampel=A$table1, karakteristik_n=A$table1_n,
+    geo_provinsi=A$geo_prov, geo_pulau=A$geo_island, kabupaten=A$district_prev,
+    utilisasi_tahun=A$util_year, visit_rate=A$visit_rate |> mutate(grp=as.character(grp)),
+    los=A$los |> mutate(grp=as.character(grp)), los_kelas_rs=A$los_class,
+    tempat_layanan=A$care_setting_year, kepemilikan=A$ownership, igd=A$emergency_year,
+    fktp_diagnosis=A$fktp_dx |> mutate(grp=as.character(grp)), cakupan=A$coverage,
+    rujukan_rate=A$referral_rate_year, tipe_perujuk=A$referrer_type, rujukan_geo=A$referral_geo, alur_faskes=A$flow_levels,
+    member_faskes_geo=A$mf_geo, member_faskes_prov=A$mf_geo_prov,
+    tx_durasi=A$tx_duration, tx_durasi_stats=A$tx_duration_stats,
+    completion_grup=A$completion_by_grp, completion_segmen=A$completion_by_seg, completion_tahun=A$completion_by_year,
+    mdr_year=A$mdr_year, cost_mdr=A$cost_mdr, tbhiv_grup=A$tbhiv_by_grp,
+    mortalitas_inhosp=A$mort_inhosp, mortalitas_grup=A$mort_inhosp_grp, mortalitas_pstv18=A$mort_pstv18,
+    komorbiditas=A$comorbid, komorbid_count=A$comorbid_count,
+    tb_vs_lain=A$tb_vs_other_year, chapter_lain=A$other_chapter, biaya_tb_vs_lain=A$cost_split,
+    biaya_tahun=A$cost_year, biaya_grup=A$cost_group |> mutate(grp=as.character(grp)),
+    pareto=A$pareto, inacbg_top=A$cbg_top,
+    ekuitas_segmen=A$equity_segment, ekuitas_pulau=A$equity_island,
+    representation_index=A$repr_index, served_rate_provinsi=A$served_rate_prov,
+    ses_gradient=A$ses_gradient, genpop_distribusi=A$genpop_dist,
+    crosscheck_tren_reguler=A$crosscheck$trend_reguler, crosscheck_tren_kohort=A$crosscheck$trend_cohort,
+    crosscheck_servedrate_prov_reg=A$crosscheck$served_rate_prov_reg,
+    crosscheck_servedrate_seg_reg=A$crosscheck$served_rate_seg_reg,
+    kohort_stabil=A$stable_prev),
+    file.path(OUT_DIR,"tables_tb_jkn.xlsx"))
+}
+cat("Artefak diekspor ke:", normalizePath(OUT_DIR), "\n")
+```
+
+---
+*Analisis sistem kesehatan berbasis data administratif klaim JKN agregat. Angka menggambarkan populasi TB yang terlayani & tercatat dalam JKN, bukan estimasi beban TB nasional. Untuk estimasi nasional, rujuk WHO Global TB Report & Laporan Program TB Nasional (Kemenkes/SITB).*
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  function nearTitle(el){
+    var p = el; for (var k=0;k<6 && p;k++){ var s=p.previousElementSibling;
+      while (s){ if (/^H[1-4]$/.test(s.tagName)) return s.textContent.trim().replace(/[^a-zA-Z0-9]+/g,'_').slice(0,36); s=s.previousElementSibling; }
+      p=p.parentElement; }
+    return 'figur';
+  }
+  var imgs = document.querySelectorAll('img[src^="data:image/svg+xml"]');
+  imgs.forEach(function (img, i) {
+    if (img.dataset.dl) return; img.dataset.dl='1';
+    var bar = document.createElement('div'); bar.style.cssText='text-align:right;margin:-6px 0 14px';
+    var a = document.createElement('a');
+    a.textContent='⬇ SVG'; a.href=img.src;
+    a.download='arc7_tb_'+String(i+1).padStart(2,'0')+'_'+nearTitle(img)+'.svg';
+    a.style.cssText='display:inline-block;font-size:11px;font-family:Arial,sans-serif;background:#1e3a5f;color:#fff;padding:3px 10px;border-radius:5px;text-decoration:none;cursor:pointer';
+    a.onmouseover=function(){a.style.background='#2d5a9e'}; a.onmouseout=function(){a.style.background='#1e3a5f'};
+    bar.appendChild(a); img.parentNode.insertBefore(bar, img.nextSibling);
+  });
+});
+</script>

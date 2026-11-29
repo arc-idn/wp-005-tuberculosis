@@ -1,0 +1,37 @@
+# Discussion {#sec-discussion}
+
+## Principal findings {#sec-principal}
+
+**JKN claims describe a large, hospital-reaching and unequally distributed population with TB, and the claims cannot show whether treatment succeeded.** The regular sample projects `r N$reg24$text` patients with a TB-coded hospital claim in 2024, above the 2019 level after a fall in 2020 and 2021. In the cohort file, `r N$male_pat$text` are men, `r N$u18_pat$text` are children, and `r N$java_pat$text` live in Java. Most patients use both primary care and the hospital, and `r N$ever_inp$text` are hospitalised. Severe forms have the longest stays and highest case fatality in hospital. Few patients account for much of the IDR `r N$cost_tb$text` billion in hospital claims. The served rate per member is `r N$rate_ratio$text` times lower among subsidised members than among others and varies about fivefold between provinces.
+
+## Comparison with other studies and with the programme {#sec-comparison}
+
+In the regular sample, counts fall in 2020 and 2021 and recover above the 2019 level, following the pattern of national programme notifications [@whodata2026]. The claims also agree with the Central Java finding that referral institutions contributed most to case detection [@reviono2017]. In the cohort, `r N$cov_fkrtl$text` of patients reached hospital without a primary-care TB claim, and hospital claims record the cost. The male share of patients, `r N$male_pat$text`, is lower than the male excess in prevalence surveys [@horton2016]. Children make up a larger share of patients (`r N$u18_pat$text`) than of members (`r N$u18_gen$text`).
+
+The contact proxy and programme figures answer different questions. The programme reports successful treatment for `r N$who_succ_pct$text` of patients who started treatment in 2023 [@whodata2026]. By comparison, claims show a span of contact of six months or more for `r N$sixm$text` of patients in the cohort. The gap is expected if the programme supplies first-line drugs without a claim. The gap also shows why claims cannot replace a treatment register. The shares of patients with a resistance marker (`r N$mdr_pct$text`) and an HIV code (`r N$hiv_pct$text`) are below the burden reported by programme sources and studies [@whodata2026; @vandenhof2016]. The pattern fits parallel programmes managing both conditions outside claims.
+
+## Interpretation by hypothesis {#sec-hypotheses}
+
+**H1, part of the burden: supported.** Patients in claims correspond to a large part of notified cases, and the series follows the notifications in shape, but the two counts differ in definition. Of the two samples, only the regular sample can show trends.
+
+**H2, men of working age, and Java: partly supported.** Java has the largest patient count. Men are a majority, but by a modest margin. Children are `r N$u18_pat$text` of patients, and adults aged 18 to 39 are under-represented (representation index `r N$a1839_repr$text`).
+
+**H3, care across two levels: supported.** Among patients, `r N$cov_both$text` used both levels. In 2019-2023, most hospital visits came by referral from primary care, and `r N$ref_same$text` of cases were referred inside the district. A quarter of patients appear only in hospital claims.
+
+**H4, severity: supported.** Meningeal TB ranks highest for length of stay, share ever hospitalised and case fatality in hospital, with miliary TB second for case fatality.
+
+**H5, continuity: supported as a reading of the proxy, not of treatment.** The median span of contact is `r N$span_med$text` days, and `r N$dur0$text` of patients have one contact. The unconfirmed pulmonary form shows the shortest contact (`r N$comp_a16$text` against `r N$comp_a15$text` for the confirmed form). The difference between subsidised and other members is small (`r N$comp_pbi$text` against `r N$comp_nonpbi$text`).
+
+**H6, resistance, HIV and comorbidity: supported.** Claims for the few patients with a resistance marker are costly. An HIV code is recorded for about half the share estimated by WHO. Chronic respiratory disease, hypertension and diabetes are the most recorded conditions. The recorded shares are lower bounds.
+
+**H7, concentrated cost: supported.** Inpatient episodes account for `r N$inp_cost_pct$text` of the verified amount. The patients' other claims cost `r N$other_ratio$text` times the TB amount. The costliest 10% of patients account for `r N$par10$text` of the TB amount.
+
+**H8, unequal use: supported on the served rate, with a caveat on need.** The served rate is lowest in subsidised segments, and the concentration index is `r N$ci_served$text`. Java is over-represented, while Maluku-Papua and Bali-Nusa Tenggara are under-represented. The served rate describes use. A poorer group's lower rate may indicate lower need only if TB were less frequent among poorer people, but the literature does not suggest such a pattern [@lonnroth2009; @fuady2018].
+
+## Limitations {#sec-limitations}
+
+The cohort file describes patients but cannot show the trend because yearly counts follow the file's draw. The regular sample tracks the trend through hospital claims alone, so the trend excludes primary-care TB care. The second limitation is the case definition. One coded claim defines a case, and secondary diagnoses count. The regular sample counts repeat patients again every year, so the counts may overstate the number of people treated. The third limitation is the content of claims: claims omit drugs, bacteriological results, treatment start and end dates, and outcomes. The span of contact and the six-month contact proxy measure contact with services filing claims. The fourth limitation is incomplete recording of conditions. The admission diagnosis is empty in part of 2017 and 2018, and the analysis scans only admission and secondary diagnoses. The recorded shares of HIV, resistance and comorbidity are lower bounds. The fifth limitation concerns cost. Hospital cost uses the verified amount and excludes programme drugs and primary-care capitation. The sixth limitation concerns equity. Membership segment is a proxy for socio-economic position, and the served rate reflects both need and access. A further limitation is that no confidence intervals were computed, so small groups, particularly patients with a resistance marker, carry large sampling error.
+
+## Implications for JKN and for programme monitoring {#sec-implications}
+
+BPJS Kesehatan and the Ministry of Health can use claims to monitor hospital care use by people with TB, the cost of severe forms and equity of access. Claims cannot show treatment outcomes. Linking the notification records of the programme to the claims would turn the span of contact into the duration of treatment and would show where the programme and the insurance cover the same patient. The low served rate among subsidised members and across Maluku-Papua, Bali-Nusa Tenggara and Papua warrants a review of access to hospital TB care. The high case fatality and cost of severe forms support monitoring diagnosis and referral for extrapulmonary TB. Coding rules can improve the recording of resistance, HIV and diabetes in claims, because the recorded shares are below the shares reported by programme sources and studies.

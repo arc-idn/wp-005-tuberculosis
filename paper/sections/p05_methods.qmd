@@ -1,0 +1,55 @@
+# Methods {#sec-methods}
+
+## Unit of analysis, weighting and denominators {#sec-weights}
+
+The patient is the unit of analysis for served patients, forms of TB, age and sex, geography, continuity, drug resistance, HIV, comorbidity, death and equity. The claim or visit is the unit for care volume, length of stay, referral and cost. Patients and claims are weighted by PSTV15 for national projections unless an exhibit is labelled as the sample. Each patient's weight is the highest weight across the patient's visits. Member characteristics (sex, segment, class, province and district) come from each patient's visit rows. The analysis measures age in the year of the first TB claim and uses statistics office (BPS) codes for provinces and districts.
+
+Each rate uses a numerator and a weighted member denominator from the regular sample. The served rate by province and membership segment divides the number of patients with a TB-coded hospital claim at any time from 2015 to 2024 by the number of members in the province or segment. The served rate describes cumulative service per member and cannot be compared with annual national incidence. The analysis scans only hospital claims for recorded conditions. The shares use the `r N$n_scan$text` patients with a hospital claim as the denominator.
+
+## Outcomes {#sec-outcomes}
+
+The analysis defines outcomes for each research question. RQ1 covers annual patients served in the regular sample, a profile of cohort patients by form of TB, age, sex, province, island and district, and a comparison with WHO estimates. RQ2 covers visits by level of care, mean visits per patient, the share ever hospitalised and length of stay. Outcomes also include hospital type and ownership, the combination of primary and hospital care used, referral type and reach, and registration of members near home. RQ3 examines the span of contact, the six-month contact proxy and the early disengagement proxy by form of TB and membership group. RQ4 examines the resistance marker, the HIV code, recorded conditions, the split of patients' hospital claims between TB and other diagnoses, and death in hospital. RQ5 examines the verified amount by year, form of TB and setting, INA-CBG groups and the concentration of spending. RQ6 covers the representation index, the served rate by province and segment, the concentration index, and the use and cost of care by membership group and island.
+
+## Cost on the verified amount {#sec-cost-basis}
+
+Cost is the verified amount (FKL48) of hospital claims with a TB code and a positive amount, weighted by PSTV15. The verified amount replaces the claimed amount (FKL47) used in the first analysis, as decided on 7 November 2026. In the Appendix, @tbl-claimed-verified compares the two amounts by year. The measure covers hospital claims and excludes the programme's first-line drugs and the primary-care capitation payment. The estimate is therefore a lower bound on the health system's TB care costs. The estimate measures costs visible in claims and leaves the programme budget unmeasured.
+
+## Equity measures {#sec-equity-methods}
+
+The analysis uses four equity measures. The representation index divides a group's share among cohort patients by the group's share in the general JKN population, with values above one indicating over-representation. The served rate by segment divides cumulative patients by segment members. A chi-square test compares the patient and general population profiles, and Cramér's V measures the strength of the difference. The concentration index measures inequality in a rate across groups ranked from poorer to richer, following @wagstaff1991. The analysis applies the Kakwani form to segment rates weighted by each segment's general membership count. For a binary outcome, the index ranges from the mean minus one to one minus the mean, so the bounds narrow as the mean rises [@wagstaff2005]. Erreygers' correction [@erreygers2009] addresses the narrowing but compresses the index for a rare outcome such as the served rate towards zero. The ARC method therefore uses the uncorrected Kakwani form, which does not depend on the scale of the outcome.
+
+::: {.def-box}
+**Reading the index.** Claims do not record household wealth, so the index uses JKN membership segment as an ordinal proxy for socio-economic position in the fixed order PBI-APBN, PBI-APBD, PBPU, PPU and non-worker. The index measures inequality across segments and leaves wealth inequality unmeasured. A wealth-based index requires household data such as the national socio-economic survey (Susenas).
+:::
+
+## Inference and assumptions {#sec-assumptions}
+
+The descriptive study reports no confidence intervals and only one test, the chi-square test of the patients' profile. Sample counts appear beside weighted figures to show how few records support a small group. The assumptions for interpreting the results appear in @tbl-assumptions.
+
+```{r}
+#| label: tbl-assumptions
+#| tbl-cap: "Assumptions and what each implies for the reading of the results"
+tab(data.frame(
+  ` ` = paste0("A", 1:8),
+  Assumption = c(
+    "One claim with an active TB code defines a case",
+    "PSTV15 projects the sample to the nation",
+    "The span between the first and the last TB claim is a proxy for continuity of treatment",
+    "First-line TB drugs are supplied by the national programme and are not claimed",
+    "Conditions are looked up in the admission and secondary diagnosis fields of hospital claims",
+    "Deaths are taken from the year of death and the hospital discharge status",
+    "The verified amount (FKL48) is the cost basis",
+    "Membership segment ranks socio-economic position"),
+  Implication = c(
+    "A mistaken code creates a false case, and no rule of repeated codes was applied, so counts may be overstated",
+    "Weighted counts are projections from a sample, and small groups carry large sampling error",
+    "The proxy understates the duration of treatment where drugs are collected from the programme without a claim, and measures contact with claims, not treatment or cure",
+    "Primary-care visits and spending understate the care given; the assumption was not checked against a programme document",
+    "Primary-care diagnoses and the primary diagnosis field of hospital claims are not scanned, and the admission diagnosis is empty in part of 2017 and 2018; recorded shares are lower bounds",
+    "Deaths outside hospital and outside the year-of-death field are missed; mortality is crude and a lower bound",
+    "The programme drugs and the primary-care capitation are excluded; cost is what claims make visible",
+    "The rank is fixed by convention; the index measures inequality across segments, not wealth"),
+  check.names = FALSE))
+```
+
+*Note.* FKL48 is the verified amount and PSTV15 the sample weight. *Source:* this study.

@@ -1,0 +1,13 @@
+# Answers to the research questions {#sec-answers}
+
+**RQ1. How many people were served, how did the number change, and who and where are they?** The cohort file projects `r N$n_wt$text` patients served in 2015-2024. In the regular sample, the number of patients fell to `r N$reg21$text` in 2021 and recovered to `r N$reg24$text` in 2024. Men account for `r N$male_pat$text` of patients, the median age is `r N$age_med$text` years, and most patients are in Java (`r N$java_pat$text`). Pulmonary TB accounts for three in four patients.
+
+**RQ2. How do served people use JKN services?** Among patients, `r N$cov_both$text` used both primary care and the hospital, and `r N$ever_inp$text` were hospitalised. Visits average `r N$visits_mean$text` per patient, and meningeal TB has the longest stay (`r N$los_a17$text` days). From 2019 to 2023, six to seven in ten hospital visits followed a primary-care referral, and `r N$ref_same$text` of referred inpatient episodes stayed in the district.
+
+**RQ3. How long does contact last, and how many patients disengage early?** The median span of contact is `r N$span_med$text` days; `r N$sixm$text` of the eligible patients show contact of six months or more and `r N$early$text` disengage early. The proxy measures contact with services filing claims and cannot measure treatment.
+
+**RQ4. How often are drug resistance, HIV, other conditions and death in hospital recorded?** Claims record a resistance marker for `r N$mdr_pct$text` of the cohort and an HIV code for `r N$hiv_pct$text`. Among patients with a hospital claim, the recorded shares are `r N$cm_copd$text` for chronic obstructive pulmonary disease or asthma, `r N$cm_ht$text` for hypertension, and `r N$cm_dm$text` for diabetes. Case fatality in hospital is `r N$cfr_a17$text` for meningeal TB and `r N$cfr_a19$text` for miliary TB.
+
+**RQ5. What do TB services cost JKN?** The verified amount of TB hospital claims is IDR `r N$cost_tb$text` billion in 2015-2024, with `r N$inp_cost_pct$text` for inpatient episodes. Other hospital claims by the same patients add IDR `r N$cost_other$text` billion. The costliest 10% of patients account for `r N$par10$text` of the TB amount.
+
+**RQ6. Is service use unequal?** The served rate is higher among informal self-paying members (`r N$rate_pbpu$text` per 1,000 members) than among centrally subsidised members (`r N$rate_apbn$text`). The concentration index is `r N$ci_served$text`. Provincial rates range from `r N$rp_bali$text` per 100,000 in Bali to `r N$rp_dki$text` in DKI Jakarta. Claims describe service use and cannot separate need from access.

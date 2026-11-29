@@ -1,0 +1,93 @@
+# Appendix {.unnumbered}
+
+## A.1 Companion tables {.unnumbered #sec-app-tables}
+
+The tables give the numbers behind the Chapter 5 figures.
+
+```{r}
+#| label: tbl-trend-reg
+#| tbl-cap: "Patients served per year, regular sample"
+t_trend_reg()
+```
+
+*Note.* Sample and weighted counts of unique patients with a TB-coded hospital claim in the year. Change is from the prior year. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+```{r}
+#| label: tbl-trend-cohort
+#| tbl-cap: "Patients served per year, cohort file"
+t_trend_cohort()
+```
+
+*Note.* Unique patients with an active TB claim in the year, combining hospital and primary care. The pattern follows the cohort file's draw (@sec-design). *Source:* BPJS Kesehatan Sample Data, TB cohort, 2015-2024.
+
+```{r}
+#| label: tbl-strata
+#| tbl-cap: "Distribution of the clinical forms of TB, heaviest form per patient"
+t_strata()
+```
+
+*Note.* Unique patients. Each patient is assigned the heaviest group recorded in the order meningeal, miliary, other extrapulmonary, pulmonary confirmed, pulmonary unconfirmed. *Source:* BPJS Kesehatan Sample Data, TB cohort, 2015-2024.
+
+## A.2 Claimed and verified amount {.unnumbered #sec-app-cost}
+
+The verified amount (FKL48) is slightly lower than the claimed amount (FKL47) in every year the amounts differ and IDR `r N$gap_total$text` billion lower in total for 2015-2024 (@tbl-claimed-verified).
+
+```{r}
+#| label: tbl-claimed-verified
+#| tbl-cap: "Claimed and verified amount per year"
+t_claimed_verified()
+```
+
+*Note.* Weighted TB hospital claims in billion IDR. The claimed amount uses the first analysis's settings. *Source:* BPJS Kesehatan Sample Data, TB cohort, 2015-2024.
+
+## A.3 Where the exhibits of the earlier edition went {.unnumbered #sec-app-map}
+
+Every exhibit of the earlier edition appears in this edition. @tbl-exhibit-map gives its place; the numbers behind each exhibit are in the folder `outputs/tables/`.
+
+```{r}
+#| label: tbl-exhibit-map
+#| tbl-cap: "Exhibits of the earlier edition and where they are in this edition"
+em <- read.csv("data/exhibit_map.csv", stringsAsFactors = FALSE)
+tab(data.frame(`Earlier edition` = em$edition3_id, Title = em$title, `This edition` = paste0("@", em$edition4_label), check.names = FALSE))
+```
+
+*Note.* The framework figure and the tables of research questions, hypotheses, sources, measures, assumptions, data required, code map, revision history, headline figures, concentration index and use and cost by group are new in this edition. *Source:* this study.
+
+## A.4 Code map {.unnumbered #sec-app-code}
+
+`r run_info()`
+
+{{< include sections/s_codemap.qmd >}}
+
+## A.5 Revision history {.unnumbered #sec-app-revisions}
+
+```{r}
+#| label: tbl-revisions
+#| tbl-cap: "Revision history"
+tab(data.frame(
+  Edition = as.character(1:6),
+  Date = c("3 June 2026", "13 June 2026", "8 September 2026", "19 November 2026", "24 November 2026", "26 November 2026"),
+  Changes = c(
+    "First edition: report on the thematic TB cohort, Indonesian and English, from the aggregate tables of the database engine run of 4 June 2026.",
+    "The household-contact risk paper was added to the card; the paper has since moved to its own work folder.",
+    "Reproducible edition in Indonesian with the engine bundle, on the billed amount (FKL47).",
+    paste("Rewritten as a paper organised by six research questions: Introduction, Conceptual framework and hypotheses, Data, Methods, Results, Discussion, Data still required and Answers to the research questions, with a list of checked sources, a code map and this history; ARC page style in the infectious-disease palette; no code is shown on the page. English only.",
+          "Cleaning and every table are computed in R from the raw files of the Dataverse, and the render needs no database; the rebuilt tables reproduce the 69 tables of the engine bundle object by object (@sec-checks).",
+          "Corrections, old figure to new figure in @tbl-edition4-changes: (1) every cost figure is on the verified amount (FKL48), decision of 7 November 2026; (2) mean visits per patient are true means, where the earlier engine cut a mean of 64-bit integers to whole numbers; (3) claims with a special drug no longer count the value NONE, which means no special drug; (4) the recorded shares of conditions use the patients with a hospital claim as the denominator; (5) the districts of the table of districts are named through the codes of the statistics office, where the earlier edition used a lookup of another coding system that swapped the five districts of Jakarta.",
+          "Labels: the group without a resistance marker was labelled TB sensitive and is now labelled as having no resistance marker recorded.",
+          "The framework, the national comparison with WHO data, the concentration index of the served rate and the table of use and cost by membership group and island are new; every exhibit of the earlier edition is kept (Appendix A.3). Figures with several panels carry panel letters. The sources of the literature were checked against PubMed or the website of the publisher.",
+          "English wording revised for the reader in a language pass with Codex Luna; 18 passages were corrected by hand after the pass."),
+    "Reader language: builder terms and references to builder appendices removed from the reader's text; no number changed.",
+    "English wording revised throughout under the ARC Editorial Standard (substantive prose edit). Numbers, exhibits and pages unchanged."),
+  check.names = FALSE))
+```
+
+*Source:* this study.
+
+```{r}
+#| label: tbl-edition4-changes
+#| tbl-cap: "Figures that changed in this edition against the earlier edition"
+t_changed()
+```
+
+*Note.* Earlier edition: the tables of the database engine of 4 June 2026, reproduced in R with the billed amount and the old settings. This edition: verified amount and corrected settings. *Source:* this study.

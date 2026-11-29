@@ -1,0 +1,84 @@
+# Data {#sec-data}
+
+## Sources {#sec-sources}
+
+The study uses two samples from the BPJS Kesehatan Sample Data (@tbl-sources). The thematic TB cohort file contains membership records and hospital (FKRTL) and primary-care (FKTP) claims for members selected because of TB. The regular sample is the 1% household sample of all members and provides the comparison population and trends over time. Both samples use the PSTV15 weight to project patient and claim counts nationally. No source links patients to bacteriological results, treatment starts or ends, or drug dispensing, so every statement about treatment describes contact with services that file claims.
+
+```{r}
+#| label: tbl-sources
+#| tbl-cap: "Data sources"
+tab(data.frame(
+  Source = c("Membership file, TB cohort", "Hospital (FKRTL) claims, TB cohort", "Primary-care (FKTP) claims, TB cohort",
+             "Membership file, regular sample", "Hospital (FKRTL) claims, regular sample", "Summary tables of the first analysis", "District codes of the statistics office (BPS)",
+             "WHO tuberculosis data for Indonesia"),
+  `Content` = c(paste0(fmt(RAWFACT$n_member_rows), " rows, one per member and year"), paste0(fmt(RAWFACT$n_fkrtl_rows), " claims, 2015-2024"),
+                paste0(fmt(RAWFACT$n_fktp_rows), " claims, 2015-2024"), paste0(fmt(RAWFACT$n_reg_member_rows), " rows, one per member and period"),
+                paste0(fmt(RAWFACT$n_reg_fkrtl_rows), " claims, of which ten fields are read"),
+                "69 tables on the claimed amount", "515 district codes with names", "Estimates, notifications and treatment outcomes, 2015-2024"),
+  `How it is used` = c("Patients, segment, province, district, facility of registration", "Case definition, visits, length of stay, diagnoses, verified amount",
+                       "Case definition and primary-care visits", "General population for the representation index and the denominators of the served rates",
+                       "TB-coded patients per year, per province and per segment", "Check of the rebuilt tables (@sec-checks)",
+                       "Names of the districts in the table of districts", "National comparison in the text and in the discussion"),
+  check.names = FALSE))
+```
+
+*Note.* The first five rows list the raw sample files. The analysis reads only the columns used. *Source:* this study.
+
+## Cohort and case definition {#sec-cohort}
+
+A case is a patient with at least one claim bearing an active TB code, ICD-10 A15 to A19. The code must appear in a hospital claim's admission diagnosis, primary diagnoses or list of secondary diagnoses, or in a primary-care claim's diagnosis field. The case definition excludes sequelae of TB (B90) and screening codes (Z20.1, R76.1 and Z03). The analytic cohort comprises `r N$n_cohort$text` patients from `r N$n_member$text` members of the cohort file (@tbl-cohort-flow). The visit table contains `r N$n_visits$text` rows. Each patient is assigned to one diagnostic group based on the heaviest form of TB recorded for the patient. The order is meningeal and nervous system (A17), miliary and disseminated (A19), other extrapulmonary (A18), pulmonary confirmed (A15) and pulmonary clinical or unconfirmed (A16).
+
+```{r}
+#| label: tbl-cohort-flow
+#| tbl-cap: "Flow of the cohort"
+t_cohort_flow()
+```
+
+*Note.* Unweighted counts of unique patients in the sample. *Source:* BPJS Kesehatan Sample Data, TB cohort, 2015-2024.
+
+## Two samples with different roles {#sec-design}
+
+The two samples answer different questions (@tbl-design). The TB cohort file is an individual draw enriched for TB and seeded in `r N$seed_year$text`, while the regular sample is a household sample. The cohort file contains `r N$cohort_per_hh$text` individuals per household, compared with `r N$reg_per_hh$text` in the regular sample. Only `r N$overlap_pct$text` of the cohort file's individuals appear in the regular sample. Cohort patients therefore form a sample of people with TB for describing who is served and how. Annual cohort counts reflect the draw design and do not track the course of the epidemic (@fig-trend-samples in @sec-rq1-trend). Trends and rates per member come from the regular sample. The analysis applies the same case definition to hospital claims and uses one frame for each rate's numerator and denominator.
+
+```{r}
+#| label: tbl-design
+#| tbl-cap: "Design of the two samples"
+t_design()
+```
+
+*Note.* The analysis counts individuals and households in both samples' member files. *Source:* BPJS Kesehatan Sample Data, TB cohort and regular sample, 2015-2024.
+
+## Definitions and measures {#sec-measures}
+
+@tbl-measures lists each main measure, the unit and the fields or rules used to calculate the measure.
+
+```{r}
+#| label: tbl-measures
+#| tbl-cap: "Main measures and how they are defined"
+tab(data.frame(
+  Measure = c("Served patient", "New patient", "Served rate", "Visit", "Span of contact", "Six-month contact proxy", "Early disengagement proxy",
+              "Resistance marker", "HIV code", "Recorded conditions", "Death in hospital", "Verified amount"),
+  Definition = c(
+    "A unique patient with at least one active TB claim in the year (per year) or in 2015-2024 (cumulative); weight PSTV15",
+    "A patient whose first TB claim in the sample falls in the year",
+    "Cumulative patients with a TB-coded hospital claim per 100,000 members of the province, or per 1,000 members of the segment, in the regular sample",
+    "A hospital outpatient visit, a hospital inpatient episode or a primary-care claim with an active TB code",
+    "Days between the first and the last TB claim of the patient",
+    "Share of patients whose first TB claim was at least 168 days before the end of the data (31 December 2024) and whose span of contact is 168 days or longer",
+    "Share of eligible patients with a span of less than 60 days and at most two TB claims",
+    "A code U8x (antibiotic resistance) in any diagnosis field of a TB visit; a noisy marker, not a validated resistance status",
+    "A code B20 to B24 in any diagnosis field of a TB visit",
+    "Nine condition groups looked up in the admission and secondary diagnosis fields of all hospital claims of the cohort patients",
+    "Discharge status death (FKL14 equal to 3) of a TB inpatient episode",
+    "Field FKL48 of hospital claims that carry a TB code and a positive amount, weighted"),
+  Unit = c("Patient", "Patient", "Patient per members", "Visit or claim", "Patient", "Patient", "Patient", "Patient", "Patient", "Patient", "Inpatient episode", "Claim"),
+  check.names = FALSE))
+```
+
+*Note.* FKL14 records discharge status and FKL48 records the verified amount of the hospital claim. *Source:* this study.
+
+## What the data checks found {#sec-checks}
+
+Two runs checked the paper's tables, built from raw records in the BPJS Kesehatan Sample Data. The first run used the claimed amount (FKL47) and the settings of the first analysis. The first run recalculated each of the `r N$par_total$text` summary tables of the first analysis. The results match exactly for `r N$par_same$text` tables, while `r N$par_order$text` have the same values in a different row order left uncorrected in the first analysis. The first run found `r N$par_diff$text` differences. The paper uses the second run, with the verified amount (FKL48) and four corrections. The second run yielded `r N$rep_diff$text` tables that differ from the first analysis's summary tables, and each difference reflects a correction. The corrections replace the claimed amount with the verified amount, retain the full mean of visits without truncation to whole numbers, and exclude the value NONE from special-drug claims. The denominator for comorbidity shares is the number of patients whose hospital claims were scanned. A fifth change affects only district labels in @tbl-district-top, where statistics office codes supply the names and counts stay the same.
+
+Three features of the data limit interpretation. First, the admission diagnosis (FKL15A) is empty in `r N$fkl15a_2017$text` of 2017 hospital claims and `r N$fkl15a_2018$text` of 2018 hospital claims, but is filled in other years. Recorded-condition tables therefore rely on secondary diagnoses in those two years. Second, one coded claim suffices to count a patient, and no sensitivity analysis used a two-code rule. Third, primary-care capitation operates outside fee-for-service claims, so primary-care visits carry no amount. The analysis did not link individuals across the cohort file and regular sample.

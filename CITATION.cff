@@ -1,0 +1,38 @@
+cff-version: 1.2.0
+message: "If you use this paper, its code or its tables, please cite the working paper as below."
+type: software
+title: "Tuberculosis in Indonesia’s National Health Insurance, 2015-2024"
+version: "1"
+date-released: 2026-11-29
+url: "https://arcinstitute.or.id/working-papers/5/"
+repository-code: "https://github.com/arc-idn/wp-005-tuberculosis"
+license:
+  - CC-BY-4.0
+  - MIT
+authors:
+  - name: "ARC Research Center, Infectious Disease"
+abstract: "Indonesia has one of the world’s largest tuberculosis (TB) burdens. The World Health Organization (WHO) estimated 1.08 million new cases in 2024, of which 839,018 were notified to the national programme (World Health Organization, 2026). The national health insurance scheme, Jaminan Kesehatan Nasional (JKN), pays for hospital care and primary-care capitation around TB treatment. Little is known from JKN claims about the number of people with TB served by the scheme, patient characteristics, care use, span of contact, care costs and equality of use. The study described TB in JKN claims from 2015 to 2024. Six research questions covered the population served, service use, continuity of contact, drug resistance, HIV, comorbidity and death in hospital, cost, and inequality."
+keywords:
+  - "JKN Services"
+  - "household contact"
+  - "TB cascade"
+  - "MDR-TB"
+  - "TB-HIV"
+  - "equity"
+preferred-citation:
+  type: report
+  title: "Tuberculosis in Indonesia’s National Health Insurance, 2015-2024"
+  authors:
+    - name: "ARC Research Center, Infectious Disease"
+  institution:
+    name: "ARC Institute"
+  collection-title: "ARC Working Papers"
+  number: "5"
+  volume: 1
+  issue: "2"
+  version: "1"
+  year: 2026
+  month: 11
+  date-published: 2026-11-29
+  url: "https://arcinstitute.or.id/working-papers/5/"
+  license: CC-BY-4.0

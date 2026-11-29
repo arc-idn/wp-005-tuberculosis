@@ -1,0 +1,110 @@
+---
+title: "Tuberculosis in Indonesia's National Health Insurance, 2015-2024"
+subtitle: "Who is served, how patients use care, how long contact lasts, what care costs and where use is unequal, in the BPJS Kesehatan tuberculosis sample"
+author: "ARC Research Center, Infectious Disease"
+date: "2026-11-26"
+date-format: "D MMMM YYYY"
+pagetitle: "Tuberculosis in Indonesia's National Health Insurance, 2015-2024 | ARC Institute"
+---
+
+```{=html}
+<!--
+==============================================================================
+Tuberculosis in Indonesia's National Health Insurance (JKN), 2015-2024  (canonical paper, English)
+
+HOW TO RUN IN RSTUDIO
+  1. Open INF-D-03.Rproj (in the parent folder) in RStudio.
+  2. Set the variable ARC_DATAVERSE to the folder of the shared data store (read only), for example in ~/.Renviron:
+       ARC_DATAVERSE=$ARC_DATAVERSE        (this is the default when the variable is not set)
+     The raw BPJS Kesehatan files are read from [ARC_DATAVERSE]/3. Facility Based/Data Sampel BPJS/Nesting/{TB,Reguler}/ and nothing is written there.
+  3. Open this file, analysis/tb_jkn_report_EN.qmd, and press Render (or run quarto render tb_jkn_report_EN.qmd in the analysis folder).
+     Output: analysis/tb_jkn_report_EN.html. The numbers behind every exhibit go to analysis/outputs/tables/, one workbook of them to
+     analysis/outputs/tables_tb_jkn.xlsx and the register of every number in the text to analysis/outputs/_numbers.csv.
+     The render reads about 1.8 GB of raw files, takes about ten minutes, needs about 15 GB of memory, and needs no database and no password.
+
+FLOW
+  [ARC_DATAVERSE]/.../Nesting/TB, .../Nesting/Reguler   the raw files (read only)
+  R/00_extract.R                        reads the five raw files and keeps the columns the analysis uses
+  R/01_clean.R                          case definition, visit universe, patient table (decisions D1 to D10 at the top)
+  R/02_tables.R                         every table of the paper as list A
+  R/03_check_bundle.R                   parity run and report run; compares list A with tb_jkn_aggregates.rds (the earlier engine, 4 June 2026)
+  R/04_paper_setup.R                    packages, options, ARC style (R/arc_style.R)
+  R/05_load_objects.R                   runs steps 00 to 03 twice and relabels the categories in English
+  R/06_house.R, R/11_equity.R           palette and helpers; concentration index (R/arc_equity.R)
+  R/08_text_helpers.R, R/09_numbers.R   number register of the text
+  R/07_figures.R, R/10_tables.R         every figure (R/arc_map.R draws the map) and every table
+  R/12_export_workbook.R                companion workbook
+  sections/*.qmd                        the chapters of the paper
+  references.bib, R/apa.csl             the sources and their style
+  outputs/                              everything the render writes
+==============================================================================
+-->
+```
+
+```{r}
+#| label: setup
+#| include: false
+# Setup of the render: stops unless the render runs in the analysis folder (Quarto runs the chunks of a document in the folder of the
+# document), then runs the steps of the paper in order. Reads the raw files of the Dataverse (step 5); writes nothing outside outputs/.
+stopifnot(file.exists("tb_jkn_report_EN.qmd"))
+source(file.path("R", "04_paper_setup.R"))    # step 4: packages, options, ARC style
+source(file.path("R", "05_load_objects.R"))   # step 5: raw files -> cleaning -> list A (parity run and report run), English labels
+source(file.path("R", "06_house.R"))          # step 6: centre palette, chart theme, helpers of the exhibits
+source(file.path("R", "11_equity.R"))         # step 11: concentration index (locked ARC method)
+source(file.path("R", "08_text_helpers.R"))   # step 8: number register, table helper, run information
+source(file.path("R", "09_numbers.R"))        # step 9: every number quoted in the text, registered once
+source(file.path("R", "07_figures.R"))        # step 7: figures
+source(file.path("R", "10_tables.R"))         # step 10: tables
+source(file.path("R", "12_export_workbook.R"))# step 12: companion workbook
+knitr::opts_chunk$set(dev = "svglite", fig.ext = "svg", fig.align = "center", out.width = "100%")   # vector figures
+```
+
+::: {.edition-line}
+**Edition 6, 26 November 2026.**
+
+**Author and analysis:** ARC Research Center, Infectious Disease.
+:::
+
+# Abstract {.unnumbered}
+
+**Background.** Indonesia has one of the world's largest tuberculosis (TB) burdens. The World Health Organization (WHO) estimated `r N$who_inc$text` new cases in 2024, of which `r N$who_notif$text` were notified to the national programme [@whodata2026]. The national health insurance scheme, *Jaminan Kesehatan Nasional* (JKN), pays for hospital care and primary-care capitation around TB treatment. Little is known from JKN claims about the number of people with TB served by the scheme, patient characteristics, care use, span of contact, care costs and equality of use. The study described TB in JKN claims from 2015 to 2024. Six research questions covered the population served, service use, continuity of contact, drug resistance, HIV, comorbidity and death in hospital, cost, and inequality.
+
+**Methods.** The study weighted two samples of the BPJS Kesehatan Sample Data to produce national projections. A case in the thematic TB cohort file is a patient with at least one claim coded ICD-10 A15 to A19 in primary care or hospital records. The cohort file contains `r N$n_cohort$text` patients and `r N$n_visits$text` visits. Trends over time and rates per member come from the regular 1% sample because the cohort file is a draw seeded in `r N$seed_year$text`. The analysis described patients, forms of TB, use of primary and hospital care, and span of contact as a proxy for continuity of treatment. The analysis also described the resistance marker, HIV code, conditions recorded in hospital claims for `r N$n_scan$text` patients and death in hospital. The analysis described hospital cost based on the verified amount and inequality by membership segment, province and island. Inequality measures included a representation index, a chi-square test and a concentration index. The analysis tested the framework hypotheses descriptively.
+
+**Findings.** The cohort file projects `r N$n_wt$text` patients served from 2015 to 2024. In the regular sample, the weighted number of patients with a TB-coded hospital claim fell from `r N$reg19$text` in 2019 to `r N$reg21$text` in 2021, then reached `r N$reg24$text` in 2024. Men account for `r N$male_pat$text` of patients. Median age at the first TB claim is `r N$age_med$text` years. Children account for `r N$u18_pat$text` of patients, and `r N$java_pat$text` of patients live in Java. Among patients, `r N$cov_both$text` used both primary care and hospital care, and `r N$ever_inp$text` were hospitalised at least once. The median span from first to last TB claim is `r N$span_med$text` days. Of eligible patients, `r N$sixm$text` show contact of six months or more, and `r N$early$text` disengage early. Claims record a resistance marker for `r N$mdr_pct$text` of the cohort and an HIV code for `r N$hiv_pct$text`. Among patients with a hospital claim, claims record chronic obstructive pulmonary disease or asthma for `r N$cm_copd$text` and diabetes for `r N$cm_dm$text`. In-hospital case fatality is `r N$cfr_a17$text` for meningeal TB and `r N$cfr_a19$text` for miliary TB. The verified amount of TB hospital claims totals IDR `r N$cost_tb$text` billion from 2015 to 2024. Inpatient episodes make up `r N$inp_cost_pct$text` of the verified amount, and the most expensive 10% of patients account for `r N$par10$text`. The cumulative served rate is `r N$rate_pbpu$text` per 1,000 members among informal self-paying members and `r N$rate_apbn$text` among centrally subsidised members (concentration index `r N$ci_served$text`). The provincial served rate ranges from `r N$rp_bali$text` per 100,000 in Bali to `r N$rp_dki$text` in DKI Jakarta.
+
+**Interpretation.** **JKN claims describe a large, unequally distributed population with TB and document hospital use. Claims cannot show whether treatment succeeded.** Claims record contact with services that file claims. A patient who takes first-line drugs from the national programme without a claim appears in claims like a patient who stopped. The span of contact therefore understates treatment duration. The span of contact cannot be compared with the programme figure of `r N$who_succ_pct$text` treated successfully. Recorded drug resistance, HIV, comorbidity and deaths are lower bounds. The cost is hospital cost only, excluding the programme drugs, and the served rate mixes need and access. Linking programme notification and dispensing records to claims, and adding annual member counts by province, would allow monitoring of treatment duration, outcome and equity of access.
+
+**Keywords:** tuberculosis; national health insurance; claims data; service utilisation; continuity of care; drug resistance; health inequality; Indonesia; JKN
+
+{{< include sections/p01_introduction.qmd >}}
+
+{{< include sections/p02_framework.qmd >}}
+
+{{< include sections/p03_data.qmd >}}
+
+{{< include sections/p05_methods.qmd >}}
+
+{{< include sections/p06_results.qmd >}}
+
+{{< include sections/p08_discussion.qmd >}}
+
+{{< include sections/p09_data_required.qmd >}}
+
+{{< include sections/p11_answers.qmd >}}
+
+# References {.unnumbered}
+
+::: {#refs}
+:::
+
+{{< include sections/p10_appendix.qmd >}}
+
+```{r}
+#| label: write-outputs
+#| include: false
+# Closing steps: the register of every number quoted in the text (outputs/_numbers.csv) and the companion workbook
+# (outputs/tables_tb_jkn.xlsx).
+write_numbers()
+write_workbook()
+```

@@ -1,0 +1,39 @@
+```{r}
+#| label: tbl-code-map
+#| tbl-cap: "Code map of the analysis folder"
+# Every script of the paper, what it does, what it reads and what it writes.
+tab(data.frame(
+  File = c("tb_jkn_report_EN.qmd, sections/p01 to p11", "R/00_extract.R", "R/01_clean.R", "R/02_tables.R", "R/03_check_bundle.R", "R/04_paper_setup.R",
+           "R/05_load_objects.R", "R/06_house.R", "R/07_figures.R, R/arc_map.R", "R/08_text_helpers.R", "R/09_numbers.R", "R/10_tables.R", "R/11_equity.R, R/arc_equity.R",
+           "R/12_export_workbook.R", "R/arc_style.R, R/arc_report_quarto.css, R/_arc/arc-report.scss, R/mobile_toc.html, R/apa.csl", "_quarto.yml, R/inline_css.R",
+           "references.bib", "data/exhibit_map.csv, data/xwalk_bps_kemendagri.csv", "tb_jkn_aggregates.rds"),
+  `What it does` = c(
+    "The paper: runs the steps below in order, draws its exhibits and writes its text",
+    "Reads the five raw files of the Dataverse and keeps the columns the analysis uses; no decision is taken here",
+    "Cleaning: case definition, visit universe, patient table, member tables, with the decisions D1 to D10 at the top",
+    "Every table of the paper as list A, one block of R for each statement of the earlier database engine",
+    "Compares list A with the bundle of the earlier engine object by object; the parity run and the report run",
+    "Checks the packages, sets the options and the ARC style",
+    "Runs the steps 00 to 03 twice (parity run and report run) and relabels the categories in English",
+    "Centre palette, chart theme, number format, and the helpers that write the numbers behind every exhibit",
+    "Every figure of the paper and the province map with its boundaries",
+    "Number register, text table helper, run information",
+    "Registers every number quoted in the text, with the external figures and their sources",
+    "Every table of the paper",
+    "Concentration index of the served rate and of hospitalisation (the locked ARC method)",
+    "Companion workbook of the aggregate tables",
+    "Page style, contents panel, phone layout and reference style",
+    "Quarto project: options of the page, and the step that inlines the theme stylesheets after rendering",
+    "The sources cited in the Introduction, Framework, Methods, Results and Discussion",
+    "Where each exhibit of the earlier edition is now; district codes of the statistics office with names",
+    "The aggregate tables of the earlier engine, 4 June 2026; kept at its path because other scripts read it, and used by R/03_check_bundle.R"),
+  Reads = c("The files below", "Raw files of the Dataverse (ARC_DATAVERSE), read only", "The list from R/00_extract.R", "The list from R/01_clean.R",
+            "List A and tb_jkn_aggregates.rds", "Nothing", "R/00 to R/03", "R/arc_style.R, list A", "List A, geo/", "Nothing", "List A, the parity list, external values written in the file",
+            "List A", "A_code (list A before the relabelling)", "List A", "Nothing", "Nothing", "Nothing", "Nothing", "Nothing"),
+  Writes = c("tb_jkn_report_EN.html", "Nothing", "Nothing", "Nothing", "Nothing", "outputs/ (empty folders)", "Nothing (optionally a test copy of the objects, see the file)",
+             "outputs/tables/*.csv (through the helpers)", "outputs/tables/*_fig*.csv", "outputs/\\_numbers.csv", "outputs/\\_numbers.csv (at the end of the render)", "outputs/tables/*.csv, outputs/tables\\_tb\\_jkn.xlsx",
+             "Nothing", "outputs/tables\\_tb\\_jkn.xlsx", "Nothing", "The inlined html", "Nothing", "Nothing", "Nothing"),
+  check.names = FALSE))
+```
+
+*Note.* All paths are relative to the analysis folder. The render needs no database and no password: the raw files are read from the Dataverse folder and nothing is written there. A full render reads the raw files and takes about ten minutes and 15 GB of memory. *Source:* this study.
